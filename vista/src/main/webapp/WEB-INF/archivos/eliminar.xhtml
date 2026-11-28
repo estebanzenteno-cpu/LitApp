@@ -1,0 +1,65 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmEliminarArchivo">
+        <h:panelGroup id="pnlEliminarArchivo" layout="block" styleClass="lit-consulta-archivos">
+
+            <div class="lit-archivos-encabezado">
+                <span>Nombre</span>
+                <span>Cliente</span>
+                <span>Fecha</span>
+            </div>
+
+            <ui:repeat value="#{eliminarArchivoUI.archivos}" var="a">
+                <p:commandLink action="#{eliminarArchivoUI.seleccionar(a)}" process="@this"
+                               update=":frmEliminarArchivo:pnlEliminarArchivo"
+                               styleClass="lit-archivos-fila lit-archivos-fila-link #{eliminarArchivoUI.seleccionado(a) ? 'lit-archivo-seleccionado' : ''}"
+                               title="Seleccionar archivo">
+                    <h:outputText value="#{a.nombre}" styleClass="lit-celda"/>
+                    <h:outputText value="#{eliminarArchivoUI.nombreCliente(a)}" styleClass="lit-celda"/>
+                    <h:outputText value="#{eliminarArchivoUI.fecha(a)}" styleClass="lit-celda"/>
+                </p:commandLink>
+            </ui:repeat>
+
+            <h:panelGroup layout="block" styleClass="lit-archivos-vacio"
+                          rendered="#{empty eliminarArchivoUI.archivos}">
+                <h:outputText value="#{eliminarArchivoUI.mensajeVacio}"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="lit-archivos-acciones"
+                          rendered="#{not empty eliminarArchivoUI.archivos}">
+                <p:commandButton value="Eliminar archivo seleccionado"
+                                 action="#{eliminarArchivoUI.solicitarConfirmacion}"
+                                 process="@this"
+                                 update=":msgs :frmEliminarArchivo:dlgConfirmacionContenido"
+                                 oncomplete="if (args &amp;&amp; args.pedirConfirmacion) PF('dlgEliminarArchivo').show()"
+                                 styleClass="lit-boton lit-boton-eliminar-archivo"/>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <p:dialog id="dlgConfirmacion" widgetVar="dlgEliminarArchivo"
+                  header="Confirmar eliminación" modal="true" closable="false" closeOnEscape="false"
+                  resizable="false" styleClass="lit-dialogo-confirmacion lit-dialogo-eliminar">
+            <h:panelGroup id="dlgConfirmacionContenido" layout="block">
+                <div class="lit-eliminar-confirmacion">
+                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                    <h:outputText value="#{eliminarArchivoUI.mensajeConfirmacion}"/>
+                </div>
+            </h:panelGroup>
+            <f:facet name="footer">
+                <p:commandButton value="Cancelar" action="#{eliminarArchivoUI.cancelarEliminacion}"
+                                 process="@this" update=":msgs"
+                                 oncomplete="PF('dlgEliminarArchivo').hide()"
+                                 styleClass="ui-confirmdialog-no lit-boton"/>
+                <p:commandButton value="Eliminar" action="#{eliminarArchivoUI.eliminarArchivo}"
+                                 process="@this"
+                                 update=":frmEliminarArchivo:pnlEliminarArchivo :msgs"
+                                 oncomplete="PF('dlgEliminarArchivo').hide()"
+                                 styleClass="ui-confirmdialog-yes lit-boton lit-eliminar-confirmar"/>
+            </f:facet>
+        </p:dialog>
+    </h:form>
+</ui:composition>

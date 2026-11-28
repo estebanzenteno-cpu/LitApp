@@ -1,0 +1,95 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:panelGroup id="pnlModificarArchivo" layout="block">
+
+        <!-- 1. Lista: se elige el archivo a modificar -->
+        <h:form id="frmListaModificar" rendered="#{not modificarArchivoUI.enFormulario}">
+            <h:panelGroup layout="block" styleClass="lit-consulta-archivos">
+                <div class="lit-archivos-encabezado">
+                    <span>Nombre</span>
+                    <span>Cliente</span>
+                    <span>Fecha</span>
+                </div>
+
+                <ui:repeat value="#{modificarArchivoUI.archivos}" var="a">
+                    <p:commandLink action="#{modificarArchivoUI.seleccionar(a)}" process="@this"
+                                   update=":pnlModificarArchivo :msgs" styleClass="lit-archivos-fila lit-archivos-fila-link"
+                                   title="Modificar archivo">
+                        <h:outputText value="#{a.nombre}" styleClass="lit-celda"/>
+                        <h:outputText value="#{modificarArchivoUI.nombreCliente(a)}" styleClass="lit-celda"/>
+                        <h:outputText value="#{modificarArchivoUI.fecha(a)}" styleClass="lit-celda"/>
+                    </p:commandLink>
+                </ui:repeat>
+
+                <h:panelGroup layout="block" styleClass="lit-archivos-vacio"
+                              rendered="#{empty modificarArchivoUI.archivos}">
+                    <h:outputText value="#{modificarArchivoUI.mensajeVacio}"/>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:form>
+
+        <!-- 2. Formulario de modificacion -->
+        <h:form id="frmModificarArchivo" styleClass="lit-form lit-form-archivo" enctype="multipart/form-data"
+                rendered="#{modificarArchivoUI.enFormulario and not modificarArchivoUI.guardado}">
+            <h:panelGroup layout="block" styleClass="lit-archivo-campos">
+
+                <h3 class="lit-archivo-titulo">Modificar archivo CDR</h3>
+
+                <p:inputText id="nombre" value="#{modificarArchivoUI.nombre}" placeholder="Nombre del archivo*"
+                             maxlength="100" styleClass="lit-input lit-ancho"/>
+
+                <p:selectOneMenu id="cliente" value="#{modificarArchivoUI.idCliente}" styleClass="lit-input lit-select">
+                    <f:selectItem itemLabel="Cliente*" itemValue="#{null}" noSelectionOption="true"/>
+                    <f:selectItems value="#{modificarArchivoUI.opcionesCliente}"/>
+                </p:selectOneMenu>
+
+                <p:inputTextarea id="descripcion" value="#{modificarArchivoUI.descripcion}" placeholder="Descripción*"
+                                 maxlength="255" rows="3" autoResize="false" styleClass="lit-input lit-ancho lit-textarea"/>
+
+                <h:panelGroup id="pnlArchivoNuevo" layout="block" styleClass="lit-constancia lit-archivo-subida">
+                    <span class="lit-archivo-actual">Archivo actual: <h:outputText value="#{modificarArchivoUI.archivoActual}"/></span>
+                    <p:fileUpload listener="#{modificarArchivoUI.seleccionarArchivoNuevo}"
+                                  mode="simple" skinSimple="true" auto="true"
+                                  label="#{empty modificarArchivoUI.nombreArchivoNuevo ? 'Reemplazar archivo CDR — Seleccionar archivo' : modificarArchivoUI.nombreArchivoNuevo}"
+                                  sizeLimit="52428800"
+                                  invalidSizeMessage="El archivo excede el tamaño máximo permitido."
+                                  process="@this" update="pnlArchivoNuevo :msgs"/>
+                    <small class="lit-nota">Solo archivos con extensión CDR. Tamaño máximo: #{modificarArchivoUI.tamanoMaximo}</small>
+                </h:panelGroup>
+
+                <div class="lit-acciones lit-acciones-archivo">
+                    <p:commandButton value="Guardar cambios" action="#{modificarArchivoUI.guardarCambios}"
+                                     process="@this nombre cliente descripcion"
+                                     update=":pnlModificarArchivo :msgs" styleClass="lit-boton"/>
+                    <p:commandButton value="Cancelar" action="#{modificarArchivoUI.volverALista}"
+                                     process="@this" update=":pnlModificarArchivo :msgs" styleClass="lit-boton">
+                        <p:resetInput target="@form"/>
+                    </p:commandButton>
+                </div>
+            </h:panelGroup>
+        </h:form>
+
+        <!-- 3. Confirmacion -->
+        <h:form id="frmArchivoModificado" styleClass="lit-form lit-form-archivo"
+                rendered="#{modificarArchivoUI.guardado}">
+            <h:panelGroup layout="block" styleClass="lit-confirmacion">
+                <i class="pi pi-check-circle lit-confirmacion-icono"></i>
+                <h2 class="lit-confirmacion-titulo">Cambios guardados con éxito</h2>
+
+                <div class="lit-resumen">
+                    <strong>Nombre:</strong> <h:outputText value="#{modificarArchivoUI.archivoModificado.nombre}"/><br/>
+                    <strong>Cliente:</strong> <h:outputText value="#{modificarArchivoUI.clienteModificado}"/><br/>
+                    <strong>Descripción:</strong> <h:outputText value="#{modificarArchivoUI.archivoModificado.descripcion}"/><br/>
+                    <strong>Archivo:</strong> <h:outputText value="#{modificarArchivoUI.archivoMostrado}"/>
+                </div>
+
+                <p:commandButton value="Volver a la lista" action="#{modificarArchivoUI.volverALista}"
+                                 process="@this" update=":pnlModificarArchivo :msgs" styleClass="lit-boton lit-boton-ancho"/>
+            </h:panelGroup>
+        </h:form>
+    </h:panelGroup>
+</ui:composition>
