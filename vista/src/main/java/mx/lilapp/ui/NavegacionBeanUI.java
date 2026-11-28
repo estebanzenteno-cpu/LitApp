@@ -11,6 +11,9 @@ import java.io.Serializable;
 public class NavegacionBeanUI implements Serializable {
 
     public static final String MENU = "menu";
+    public static final String MODULO_CLIENTES = "modulo-clientes";
+    public static final String MODULO_PROVEEDORES = "modulo-proveedores";
+    public static final String MODULO_USUARIOS = "modulo-usuarios";
     public static final String REGISTRAR = "registrar";
     public static final String MODIFICAR = "modificar";
     public static final String CONSULTAR_CLIENTE = "consulta-cliente";
@@ -62,14 +65,43 @@ public class NavegacionBeanUI implements Serializable {
             proveedorUI.cancelarEdicion();
         } else if (MODIFICAR.equals(pagina) && clienteUI.getClienteSeleccionado() != null) {
             clienteUI.cancelarModificacion();
-        } else {
+        } else if (isEnModulo()) {
             ir(MENU);
+        } else {
+            ir(moduloDe(pagina));
+        }
+    }
+
+    private String moduloDe(String accion) {
+        switch (accion) {
+            case REGISTRAR:
+            case MODIFICAR:
+            case CONSULTAR_CLIENTE:
+            case ELIMINAR_CLIENTE:
+                return MODULO_CLIENTES;
+            case REGISTRAR_PROVEEDOR:
+            case CONSULTAR_PROVEEDOR:
+            case MODIFICAR_PROVEEDOR:
+            case ELIMINAR_PROVEEDOR:
+                return MODULO_PROVEEDORES;
+            case CREAR_CUENTA:
+                return MODULO_USUARIOS;
+            default:
+                return MENU;
         }
     }
 
     /** Devuelve el titulo que se muestra a la derecha del encabezado. */
     public String getTitulo() {
         switch (pagina) {
+            case MENU:
+                return "MENÚ PRINCIPAL";
+            case MODULO_CLIENTES:
+                return "CLIENTES";
+            case MODULO_PROVEEDORES:
+                return "PROVEEDORES";
+            case MODULO_USUARIOS:
+                return "USUARIOS";
             case REGISTRAR:
                 return "REGISTRAR CLIENTE";
             case MODIFICAR:
@@ -96,6 +128,11 @@ public class NavegacionBeanUI implements Serializable {
     /** Indica si la pantalla actual es el menu principal. */
     public boolean isEnMenu() {
         return MENU.equals(pagina);
+    }
+
+    public boolean isEnModulo() {
+        return MODULO_CLIENTES.equals(pagina) || MODULO_PROVEEDORES.equals(pagina)
+                || MODULO_USUARIOS.equals(pagina);
     }
 
     public String getPagina() {

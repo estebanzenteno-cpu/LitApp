@@ -16,6 +16,19 @@
     <header class="lit-header">
         <h:link outcome="/index" styleClass="lit-logo">LitApp<sup>&#176;</sup></h:link>
         <h:outputText id="titulo" value="#{navegacionUI.titulo}" styleClass="lit-titulo"/>
+        <h:form id="frmSesion" styleClass="lit-sesion">
+            <h:outputText value="#{loginUI.rolTexto}" styleClass="lit-rol"/>
+            <p:commandButton value="Cerrar sesión" type="button" styleClass="lit-cerrar-sesion"
+                             onclick="PF('dlgCerrarSesion').show()"/>
+            <p:confirmDialog widgetVar="dlgCerrarSesion" header="Cerrar sesión"
+                             message="¿Cerrar sesión? Tendrás que volver a iniciar sesión para entrar."
+                             styleClass="lit-dialogo-confirmacion">
+                <p:commandButton value="Cancelar" type="button" styleClass="lit-boton"
+                                 onclick="PF('dlgCerrarSesion').hide()"/>
+                <p:commandButton value="Sí, cerrar sesión" action="#{loginUI.cerrarSesion}" ajax="false"
+                                 styleClass="lit-boton lit-eliminar-confirmar"/>
+            </p:confirmDialog>
+        </h:form>
     </header>
 
     <main class="lit-main">
@@ -35,3 +48,4 @@
     </h:form>
 </h:body>
 </html>
+
