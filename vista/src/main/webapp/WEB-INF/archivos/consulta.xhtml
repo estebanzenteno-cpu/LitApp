@@ -1,0 +1,28 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <h:panelGroup id="listaArchivos" layout="block" styleClass="lit-consulta-archivos">
+
+        <div class="lit-archivos-encabezado">
+            <span>Nombre</span>
+            <span>Cliente</span>
+            <span>Fecha</span>
+        </div>
+
+        <h:panelGroup layout="block" rendered="#{not empty consultaArchivoUI.archivos}">
+            <ui:repeat value="#{consultaArchivoUI.archivos}" var="a">
+                <div class="lit-archivos-fila">
+                    <h:outputText value="#{a.nombre}" styleClass="lit-celda"/>
+                    <h:outputText value="#{consultaArchivoUI.nombreCliente(a)}" styleClass="lit-celda"/>
+                    <h:outputText value="#{consultaArchivoUI.fecha(a)}" styleClass="lit-celda"/>
+                </div>
+            </ui:repeat>
+        </h:panelGroup>
+
+        <h:panelGroup layout="block" styleClass="lit-archivos-vacio"
+                      rendered="#{empty consultaArchivoUI.archivos}">
+            <h:outputText value="#{consultaArchivoUI.mensajeVacio}"/>
+        </h:panelGroup>
+    </h:panelGroup>
+</ui:composition>

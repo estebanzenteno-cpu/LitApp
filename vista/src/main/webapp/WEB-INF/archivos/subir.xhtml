@@ -1,0 +1,61 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmArchivo" styleClass="lit-form lit-form-archivo" enctype="multipart/form-data">
+
+        <h:panelGroup rendered="#{not archivoUI.subidaExitosa}" layout="block" styleClass="lit-archivo-campos">
+
+            <h3 class="lit-archivo-titulo">Nuevo archivo CDR</h3>
+
+            <p:inputText id="nombre" value="#{archivoUI.nombre}" placeholder="Nombre del archivo*"
+                         maxlength="100" styleClass="lit-input lit-ancho"/>
+
+            <p:selectOneMenu id="cliente" value="#{archivoUI.idCliente}" styleClass="lit-input lit-select">
+                <f:selectItem itemLabel="Cliente*" itemValue="#{null}" noSelectionOption="true"/>
+                <f:selectItems value="#{archivoUI.opcionesCliente}"/>
+            </p:selectOneMenu>
+
+            <p:inputText id="descripcion" value="#{archivoUI.descripcion}" placeholder="Descripción"
+                         maxlength="255" styleClass="lit-input lit-ancho lit-input-opcional"/>
+
+            <h:panelGroup id="pnlArchivo" layout="block" styleClass="lit-constancia lit-archivo-subida">
+                <p:fileUpload listener="#{archivoUI.seleccionarArchivo}"
+                              mode="simple" skinSimple="true" auto="true"
+                              label="#{empty archivoUI.nombreArchivo ? 'Archivo CDR* — Seleccionar archivo' : archivoUI.nombreArchivo}"
+                              sizeLimit="52428800"
+                              invalidSizeMessage="El archivo no debe pesar más de 50 MB"
+                              process="@this" update="pnlArchivo :msgs"/>
+                <small class="lit-nota">Solo archivos con extensión CDR. Tamaño máximo: #{archivoUI.tamanoMaximo}</small>
+            </h:panelGroup>
+
+            <div class="lit-acciones lit-acciones-archivo">
+                <p:commandButton value="Subir" action="#{archivoUI.subirArchivo}"
+                                 process="@this nombre cliente descripcion" update="@form :msgs" styleClass="lit-boton"/>
+                <p:commandButton value="Limpiar formulario" action="#{archivoUI.limpiar}"
+                                 process="@this" update="@form" styleClass="lit-boton">
+                    <p:resetInput target="@form"/>
+                </p:commandButton>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{archivoUI.subidaExitosa}" layout="block" styleClass="lit-confirmacion">
+            <i class="pi pi-check-circle lit-confirmacion-icono"></i>
+            <h2 class="lit-confirmacion-titulo">Archivo subido con éxito</h2>
+
+            <div class="lit-resumen lit-resumen-centrado">
+                <div class="lit-resumen-titulo">Archivo</div>
+                <strong>Nombre:</strong> <h:outputText value="#{archivoUI.archivoSubido.nombre}"/><br/>
+                <strong>Cliente:</strong> <h:outputText value="#{archivoUI.clienteSubido}"/><br/>
+                <strong>Fecha:</strong> <h:outputText value="#{archivoUI.fechaSubida}"/><br/>
+                <strong>Tamaño:</strong> <h:outputText value="#{archivoUI.tamanoSubido}"/>
+            </div>
+
+            <p:commandButton value="Subir otro archivo" action="#{archivoUI.limpiar}"
+                             process="@this" update="@form :msgs" styleClass="lit-boton"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>
