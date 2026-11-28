@@ -1211,3 +1211,297 @@ body .lit-sesion .lit-cerrar-sesion {
 body .lit-sesion .lit-cerrar-sesion:hover {
     background: #2f3238;
 }
+
+/* ===== Modulo de archivos ===== */
+.lit-form.lit-form-archivo {
+    max-width: 650px;
+}
+
+.lit-archivo-campos {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.lit-archivo-titulo {
+    margin: 0 0 .35rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--lit-gris-oscuro);
+}
+
+body .ui-inputfield.lit-input.lit-input-opcional,
+body .ui-inputfield.lit-input.lit-input-opcional.ui-state-disabled {
+    background: #bacdb4;
+    opacity: 1;
+}
+
+body .ui-inputfield.lit-input.lit-input-opcional.ui-state-disabled::placeholder {
+    color: #6d7d69;
+}
+
+body .ui-inputfield.lit-input.lit-textarea {
+    height: auto;
+    padding: .55rem .9rem;
+    resize: none;
+}
+
+/* Selector de cliente */
+body .ui-selectonemenu.lit-select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    border: none;
+    border-radius: 9px;
+    background: var(--lit-verde);
+    box-shadow: var(--lit-sombra);
+}
+
+body .ui-selectonemenu.lit-select .ui-selectonemenu-label {
+    width: auto;
+    padding: 0 .4rem 0 .9rem;
+    color: var(--lit-placeholder);
+    font-family: var(--lit-fuente);
+    font-size: .95rem;
+    background: none;
+    border: none;
+}
+
+body .ui-selectonemenu.lit-select .ui-selectonemenu-trigger {
+    position: static;
+    width: auto;
+    background: none;
+    border: none;
+    color: #000;
+}
+
+body .ui-selectonemenu.lit-select .ui-selectonemenu-trigger .ui-icon {
+    font-size: .7rem;
+}
+
+body .ui-selectonemenu-panel.lit-select-panel {
+    border: none;
+    border-radius: 9px;
+    background: var(--lit-verde);
+    box-shadow: var(--lit-sombra);
+}
+
+body .ui-selectonemenu-panel.lit-select-panel .ui-selectonemenu-item {
+    color: #111;
+    font-family: var(--lit-fuente);
+    border-radius: 6px;
+}
+
+body .ui-selectonemenu-panel.lit-select-panel .ui-selectonemenu-item:hover,
+body .ui-selectonemenu-panel.lit-select-panel .ui-selectonemenu-item.ui-state-highlight {
+    background: #cfe0c9;
+    color: #111;
+}
+
+/* Boton "Archivo CDR*": gris oscuro a todo el ancho */
+.lit-archivo-subida {
+    width: 100%;
+    align-items: stretch;
+}
+
+.lit-archivo-subida .ui-fileupload-simple {
+    display: block;
+    width: 100%;
+}
+
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button,
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button:hover,
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button.ui-state-hover,
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button.ui-state-focus {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 34px;
+    padding: 0 .9rem;
+    border: none !important;
+    border-radius: 9px;
+    background: var(--lit-gris-oscuro) !important;
+    color: var(--lit-verde) !important;
+    font-family: var(--lit-fuente);
+    font-size: .95rem;
+    box-shadow: var(--lit-sombra) !important;
+}
+
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button:hover {
+    filter: brightness(1.15);
+}
+
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button .ui-button-icon-left {
+    display: none;
+}
+
+body .lit-archivo-subida .ui-fileupload-simple > .ui-button .ui-button-text {
+    padding: 0;
+    color: var(--lit-verde);
+}
+
+.lit-archivo-subida .lit-nota {
+    text-align: left;
+}
+
+.lit-archivo-actual {
+    font-size: .85rem;
+    color: var(--lit-gris-oscuro);
+}
+
+/* Botones de accion: dos columnas a todo el ancho */
+.lit-form-archivo .lit-acciones-archivo {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 1rem;
+}
+
+.lit-form-archivo .lit-acciones-archivo .ui-button.lit-boton,
+.lit-form-archivo .lit-confirmacion .ui-button.lit-boton {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin-top: 0;
+}
+
+/* Confirmacion */
+.lit-form-archivo .lit-confirmacion {
+    width: 100%;
+    margin: 0 auto;
+}
+
+.lit-form-archivo i.lit-confirmacion-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: var(--lit-verde);
+    color: #1f1f1f;
+    font-size: 54px !important;
+}
+
+.lit-form-archivo .lit-confirmacion-titulo {
+    margin: 1.2rem 0 1.4rem;
+    color: #1f1f1f;
+    font-size: 1.5rem;
+}
+
+.lit-form-archivo .lit-resumen {
+    margin-bottom: 1.5rem;
+    padding: 1rem 2rem;
+    background: var(--lit-verde);
+    color: #1f1f1f;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .35rem 2rem;
+}
+
+.lit-resumen-titulo {
+    grid-column: 1 / -1;
+    font-weight: 700;
+}
+
+/* Listas (consultar, modificar, eliminar) */
+.lit-consulta-archivos {
+    width: 100%;
+    max-width: 760px;
+    margin: 1.5rem auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+}
+
+.lit-archivos-encabezado,
+.lit-archivos-fila {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 5fr 5fr 3fr;
+    gap: 1rem;
+    align-items: center;
+    padding: .75rem 1.4rem;
+    border-radius: 12px;
+}
+
+.lit-archivos-encabezado {
+    background: var(--lit-gris-oscuro);
+    color: var(--lit-verde);
+    font-weight: 700;
+    box-shadow: var(--lit-sombra);
+}
+
+.lit-archivos-fila,
+body a.lit-archivos-fila-link,
+body a.lit-archivos-fila-link:link,
+body a.lit-archivos-fila-link:visited,
+body a.lit-archivos-fila-link:hover,
+body a.lit-archivos-fila-link:active {
+    background: var(--lit-verde);
+    color: #1f1f1f;
+    text-decoration: none;
+}
+
+.lit-archivos-fila {
+    box-shadow: var(--lit-sombra);
+}
+
+body a.lit-archivos-fila-link {
+    cursor: pointer;
+}
+
+body a.lit-archivos-fila-link:hover {
+    filter: brightness(1.07);
+}
+
+body a.lit-archivos-fila-link.lit-archivo-seleccionado,
+body a.lit-archivos-fila-link.lit-archivo-seleccionado:hover {
+    background: #cfe0c9;
+    box-shadow: 0 0 0 3px var(--lit-gris-oscuro), var(--lit-sombra);
+    filter: none;
+}
+
+.lit-celda {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lit-archivos-vacio {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-archivos-acciones {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: .4rem;
+}
+
+body .ui-button.lit-boton.lit-boton-eliminar-archivo,
+body .ui-button.lit-boton.lit-boton-eliminar-archivo:enabled:hover,
+body .ui-button.lit-boton.lit-boton-eliminar-archivo:enabled:focus {
+    height: 40px;
+    margin-top: 0;
+    padding: 0 1.6rem;
+    background: var(--lit-rojo);
+    color: #fff;
+    font-weight: 400;
+    filter: none;
+}
+
+body .ui-button.lit-boton.lit-boton-eliminar-archivo:enabled:hover {
+    filter: brightness(1.1);
+}
+
+.lit-boton-ancho {
+    width: 100%;
+}

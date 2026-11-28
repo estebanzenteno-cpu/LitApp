@@ -16,6 +16,7 @@ import java.util.logging.Logger;
 @RequestScoped
 public class LoginBeanUI {
     public static final String ROL_SESION = "litapp.rol";
+    public static final String USUARIO_SESION = "litapp.usuario";
     private static final Logger LOGGER = Logger.getLogger(LoginBeanUI.class.getName());
     private String usuario;
     private String contrasena;
@@ -41,6 +42,7 @@ public class LoginBeanUI {
         FacesContext ctx = FacesContext.getCurrentInstance();
         HttpServletRequest request = (HttpServletRequest) ctx.getExternalContext().getRequest();
         request.getSession().setAttribute(ROL_SESION, rol);
+        request.getSession().setAttribute(USUARIO_SESION, usuario.strip());
         request.changeSessionId();
         ctx.getExternalContext().getFlash().setKeepMessages(true);
         ctx.addMessage(null, new FacesMessage("Inicio de sesión exitoso."));

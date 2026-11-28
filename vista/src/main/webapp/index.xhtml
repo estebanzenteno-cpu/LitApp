@@ -40,15 +40,15 @@
                         <span class="tarjeta-texto">TIPOS DE PRODUCTO</span>
                         <span class="tarjeta-aviso">PRÓXIMAMENTE</span>
                     </span>
-                    <span class="tarjeta tarjeta-pendiente" title="Disponible próximamente">
+                    <p:commandLink action="#{navegacionUI.ir('modulo-archivos')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
                                 <path d="M16 16h24l7 8h37v44H16z"/>
                             </svg>
                         </span>
                         <span class="tarjeta-texto">ARCHIVOS</span>
-                        <span class="tarjeta-aviso">PRÓXIMAMENTE</span>
-                    </span>
+                    </p:commandLink>
                     <span class="tarjeta tarjeta-pendiente" title="Disponible próximamente">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
@@ -226,6 +226,49 @@
                     </p:commandLink>
                 </nav>
 
+                <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-archivos'}">
+                    <p:commandLink action="#{navegacionUI.ir('subir-archivo')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M16 16h24l7 8h37v44H16z"/>
+                                <path d="M50 58V36M41 44l9-9 9 9" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">SUBIR ARCHIVO</span>
+                    </p:commandLink>
+                    <p:commandLink action="#{navegacionUI.ir('consulta-archivo')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M16 16h24l7 8h37v44H16z"/>
+                                <circle cx="60" cy="50" r="9" class="contorno"/><path d="M67 57l9 9" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">CONSULTAR ARCHIVO</span>
+                    </p:commandLink>
+                    <p:commandLink action="#{navegacionUI.ir('modificar-archivo')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta" rendered="#{loginUI.gerente}">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M16 16h24l7 8h37v44H16z"/>
+                                <path d="M36 62l4-12 22-22 8 8-22 22z" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">MODIFICAR ARCHIVO</span>
+                    </p:commandLink>
+                    <p:commandLink action="#{navegacionUI.ir('eliminar-archivo')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta" rendered="#{loginUI.gerente}">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M16 16h24l7 8h37v44H16z"/>
+                                <path d="M40 40l20 20M60 40L40 60" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">ELIMINAR ARCHIVO</span>
+                    </p:commandLink>
+                </nav>
+
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-usuarios'}">
                     <p:commandLink action="#{navegacionUI.ir('crear-cuenta')}" process="@this"
                                    update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
@@ -258,6 +301,22 @@
             <h:panelGroup layout="block"
                           rendered="#{navegacionUI.pagina eq 'eliminar-cliente'}">
                 <ui:include src="/WEB-INF/clientes/eliminar.xhtml"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'subir-archivo'}">
+                <ui:include src="/WEB-INF/archivos/subir.xhtml"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consulta-archivo'}">
+                <ui:include src="/WEB-INF/archivos/consulta.xhtml"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'modificar-archivo'}">
+                <ui:include src="/WEB-INF/archivos/modificar.xhtml"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'eliminar-archivo'}">
+                <ui:include src="/WEB-INF/archivos/eliminar.xhtml"/>
             </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'crear-cuenta'}">

@@ -4,6 +4,9 @@ import mx.lilapp.entity.Archivo;
 import mx.lilapp.entity.Cliente;
 import mx.lilapp.facade.FacadeArchivo;
 import mx.lilapp.integration.ServiceFacadeLocator;
+import mx.lilapp.seguridad.RolAcceso;
+import mx.lilapp.ui.LoginBeanUI;
+import jakarta.faces.context.FacesContext;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -21,6 +24,18 @@ public class ArchivoHelper implements Serializable {
     private static final Path CARPETA_ARCHIVOS = Paths.get(System.getProperty(
             "lilapp.archivos.dir",
             Paths.get(System.getProperty("user.home"), "lilapp", "archivos").toString()));
+
+    /** Rol del usuario en sesion; null si no hay sesion. */
+    private RolAcceso rol() {
+        return (RolAcceso) FacesContext.getCurrentInstance().getExternalContext()
+                .getSessionMap().get(LoginBeanUI.ROL_SESION);
+    }
+
+    /** Nombre del usuario en sesion; null si no hay sesion. */
+    private String usuario() {
+        return (String) FacesContext.getCurrentInstance().getExternalContext()
+                .getSessionMap().get(LoginBeanUI.USUARIO_SESION);
+    }
 
     /** Devuelve los clientes que se pueden elegir en el formulario. */
     public List<Cliente> listarClientes() {
@@ -53,7 +68,8 @@ public class ArchivoHelper implements Serializable {
         Path destino = CARPETA_ARCHIVOS.resolve(UUID.randomUUID() + "." + FacadeArchivo.EXTENSION_PERMITIDA);
         Files.write(destino, contenido);
         try {
-            return facade.subirArchivo(nombre, descripcion, idCliente, nombreArchivo, tamano, destino.toString());
+            return facade.subirArchivo(nombre, descripcion, idCliente, nombreArchivo, tamano, destino.toString(),
+                    rol(), usuario());
         } catch (RuntimeException e) {
             Files.deleteIfExists(destino);
             throw e;
@@ -62,7 +78,7 @@ public class ArchivoHelper implements Serializable {
 
     /** Elimina el archivo de la base de datos y despues su CDR del servidor (si falla el borrado en disco no se interrumpe). */
     public void eliminar(Integer idArchivo) {
-        String ruta = ServiceFacadeLocator.getInstanceFacadeArchivo().eliminarArchivo(idArchivo);
+        String ruta = ServiceFacadeLocator.getInstanceFacadeArchivo().eliminarArchivo(idArchivo, rol());
         if (ruta != null) {
             try {
                 Files.deleteIfExists(Paths.get(ruta));
@@ -81,7 +97,7 @@ public class ArchivoHelper implements Serializable {
     public List<String> validarModificacion(String nombre, String descripcion, Integer idCliente,
                                             String nombreNuevo, long tamanoNuevo) {
         return ServiceFacadeLocator.getInstanceFacadeArchivo()
-                .validarModificacion(nombre, descripcion, idCliente, nombreNuevo, tamanoNuevo);
+                .validarModificacion(nombre, descripcion, idCliente, nombreNuevo, tamanoNuevo, rol());
     }
 
     /**
@@ -94,7 +110,7 @@ public class ArchivoHelper implements Serializable {
         long tamano = contenidoNuevo == null ? 0 : contenidoNuevo.length;
         String nombreValidar = contenidoNuevo == null ? null : nombreNuevo;
         // Se valida antes de escribir en disco para no dejar archivos huerfanos.
-        List<String> errores = facade.validarModificacion(nombre, descripcion, idCliente, nombreValidar, tamano);
+        List<String> errores = facade.validarModificacion(nombre, descripcion, idCliente, nombreValidar, tamano, rol());
         if (!errores.isEmpty()) {
             throw new mx.lilapp.exception.NegocioException(String.join(" ", errores));
         }
@@ -110,7 +126,7 @@ public class ArchivoHelper implements Serializable {
         Archivo modificado;
         try {
             modificado = facade.modificarArchivo(idArchivo, nombre, descripcion, idCliente,
-                    nombreValidar, tamano, nuevo == null ? null : nuevo.toString());
+                    nombreValidar, tamano, nuevo == null ? null : nuevo.toString(), rol());
         } catch (RuntimeException e) {
             if (nuevo != null) {
                 Files.deleteIfExists(nuevo);

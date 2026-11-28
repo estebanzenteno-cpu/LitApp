@@ -23,6 +23,11 @@ public class NavegacionBeanUI implements Serializable {
     public static final String MODIFICAR_PROVEEDOR = "modificar-proveedor";
     public static final String ELIMINAR_PROVEEDOR = "eliminar-proveedor";
     public static final String CREAR_CUENTA = "crear-cuenta";
+    public static final String MODULO_ARCHIVOS = "modulo-archivos";
+    public static final String SUBIR_ARCHIVO = "subir-archivo";
+    public static final String CONSULTAR_ARCHIVO = "consulta-archivo";
+    public static final String MODIFICAR_ARCHIVO = "modificar-archivo";
+    public static final String ELIMINAR_ARCHIVO = "eliminar-archivo";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -31,7 +36,19 @@ public class NavegacionBeanUI implements Serializable {
     private ProveedorBeanUI proveedorUI;
 
     @Inject
-    private UsuarioBeanUI usuarioUI;
+    private ArchivoBeanUI archivoUI;
+
+    @Inject
+    private ConsultaArchivoBeanUI consultaArchivoUI;
+
+    @Inject
+    private ModificarArchivoBeanUI modificarArchivoUI;
+
+    @Inject
+    private EliminarArchivoBeanUI eliminarArchivoUI;
+
+    //@Inject
+    //private UsuarioBeanUI usuarioUI;
 
     private String pagina = MENU;
 
@@ -40,13 +57,25 @@ public class NavegacionBeanUI implements Serializable {
         clienteUI.limpiarRegistro();
         clienteUI.cancelarModificacion();
         proveedorUI.cancelarEdicion();
-        usuarioUI.limpiarRegistro();
+        //usuarioUI.limpiarRegistro();
         if (CONSULTAR_PROVEEDOR.equals(destino) || MODIFICAR_PROVEEDOR.equals(destino)
                 || ELIMINAR_PROVEEDOR.equals(destino)) {
             proveedorUI.limpiarBusqueda();
             proveedorUI.cancelarEliminar();
         }
+        if (esArchivo(destino)) {
+            archivoUI.limpiar();
+            archivoUI.recargarClientes();
+            consultaArchivoUI.cargarArchivos();
+            modificarArchivoUI.cargarArchivos();
+            eliminarArchivoUI.cargarArchivos();
+        }
         pagina = destino;
+    }
+
+    private boolean esArchivo(String destino) {
+        return SUBIR_ARCHIVO.equals(destino) || CONSULTAR_ARCHIVO.equals(destino)
+                || MODIFICAR_ARCHIVO.equals(destino) || ELIMINAR_ARCHIVO.equals(destino);
     }
 
     /** Abre la consulta de clientes sin modificar el estado de los otros formularios. */
@@ -63,6 +92,8 @@ public class NavegacionBeanUI implements Serializable {
     public void regresar() {
         if (MODIFICAR_PROVEEDOR.equals(pagina) && proveedorUI.getProveedorEdicion() != null) {
             proveedorUI.cancelarEdicion();
+        } else if (MODIFICAR_ARCHIVO.equals(pagina) && modificarArchivoUI.isEnFormulario()) {
+            modificarArchivoUI.volverALista();
         } else if (MODIFICAR.equals(pagina) && clienteUI.getClienteSeleccionado() != null) {
             clienteUI.cancelarModificacion();
         } else if (isEnModulo()) {
@@ -84,6 +115,11 @@ public class NavegacionBeanUI implements Serializable {
             case MODIFICAR_PROVEEDOR:
             case ELIMINAR_PROVEEDOR:
                 return MODULO_PROVEEDORES;
+            case SUBIR_ARCHIVO:
+            case CONSULTAR_ARCHIVO:
+            case MODIFICAR_ARCHIVO:
+            case ELIMINAR_ARCHIVO:
+                return MODULO_ARCHIVOS;
             case CREAR_CUENTA:
                 return MODULO_USUARIOS;
             default:
@@ -102,6 +138,16 @@ public class NavegacionBeanUI implements Serializable {
                 return "PROVEEDORES";
             case MODULO_USUARIOS:
                 return "USUARIOS";
+            case MODULO_ARCHIVOS:
+                return "ARCHIVOS";
+            case SUBIR_ARCHIVO:
+                return "SUBIR ARCHIVO CDR";
+            case CONSULTAR_ARCHIVO:
+                return "CONSULTAR ARCHIVO";
+            case MODIFICAR_ARCHIVO:
+                return "MODIFICAR ARCHIVO";
+            case ELIMINAR_ARCHIVO:
+                return "ELIMINAR ARCHIVOS";
             case REGISTRAR:
                 return "REGISTRAR CLIENTE";
             case MODIFICAR:
@@ -132,7 +178,7 @@ public class NavegacionBeanUI implements Serializable {
 
     public boolean isEnModulo() {
         return MODULO_CLIENTES.equals(pagina) || MODULO_PROVEEDORES.equals(pagina)
-                || MODULO_USUARIOS.equals(pagina);
+                || MODULO_USUARIOS.equals(pagina) || MODULO_ARCHIVOS.equals(pagina);
     }
 
     public String getPagina() {

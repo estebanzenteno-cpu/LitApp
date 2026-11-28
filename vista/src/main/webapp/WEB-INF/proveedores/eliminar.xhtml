@@ -1,41 +1,4 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:h="jakarta.faces.html"
-                xmlns:ui="jakarta.faces.facelets"
-                xmlns:p="http://primefaces.org/ui">
-    <h:form id="frmEliminarProveedor" styleClass="lit-consulta">
-        <div class="lit-busqueda-proveedor">
-            <p:inputText id="busqueda" value="#{proveedorUI.busquedaProveedor}"
-                         placeholder="Buscar proveedores disponibles" styleClass="lit-input"/>
-            <p:commandButton value="Buscar" action="#{proveedorUI.buscarProveedores}"
-                             process="@this busqueda" update="@form :msgs" styleClass="lit-boton"/>
-            <p:commandButton value="Limpiar" action="#{proveedorUI.limpiarBusqueda}"
-                             process="@this" update="@form :msgs" styleClass="lit-boton"/>
-        </div>
-
-        <h:panelGroup layout="block" rendered="#{empty proveedorUI.proveedorEliminar}">
-            <div class="lit-tabla-proveedores">
-                <ui:repeat value="#{proveedorUI.proveedores}" var="proveedor">
-                    <div class="lit-fila-proveedor">
-                        <h:outputText value="#{proveedor.nombreProveedor}" styleClass="lit-nombre-proveedor"/>
-                        <p:commandButton value="ELIMINAR"
-                                         action="#{proveedorUI.seleccionarParaEliminar(proveedor)}"
-                                         process="@this" update="@form :msgs" styleClass="lit-boton"/>
-                    </div>
-                </ui:repeat>
-                <h:outputText rendered="#{empty proveedorUI.proveedores}" value="No se encontraron proveedores."/>
-            </div>
-        </h:panelGroup>
-
-        <h:panelGroup layout="block" rendered="#{not empty proveedorUI.proveedorEliminar}">
-            <p>¿Deseas eliminar al proveedor
-                <strong><h:outputText value="#{proveedorUI.proveedorEliminar.nombreProveedor}"/></strong>?
-            </p>
-            <div class="lit-acciones">
-                <p:commandButton value="Confirmar eliminación" action="#{proveedorUI.eliminarProveedor}"
-                                 process="@this" update="@form :msgs" styleClass="lit-boton"/>
-                <p:commandButton value="Cancelar" action="#{proveedorUI.cancelarEliminar}"
-                                 process="@this" update="@form :msgs" styleClass="lit-boton"/>
-            </div>
-        </h:panelGroup>
-    </h:form>
+                xmlns:ui="jakarta.faces.facelets">
+    <p>Pantalla pendiente: falta subir este archivo al repositorio.</p>
 </ui:composition>

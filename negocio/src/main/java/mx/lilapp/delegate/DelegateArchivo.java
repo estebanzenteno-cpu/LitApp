@@ -10,11 +10,11 @@ import java.util.List;
 public class DelegateArchivo {
 
     /** Guarda un archivo y le asigna el usuario que lo sube. */
-    public void guardar(Archivo archivo) {
-        // Asociacion provisional hasta conectar este modulo con el usuario de la sesion.
-        Usuario usuario = ServiceLocator.getInstanceUsuarioDAO().primerUsuario();
+    public void guardar(Archivo archivo, String nombreUsuario) {
+        Usuario usuario = nombreUsuario == null ? null
+                : ServiceLocator.getInstanceUsuarioDAO().findByNombreUsuario(nombreUsuario);
         if (usuario == null) {
-            throw new NegocioException("No hay un usuario registrado para asociar el archivo");
+            throw new NegocioException("No se pudo identificar al usuario que sube el archivo");
         }
         archivo.setUsuario(usuario);
         ServiceLocator.getInstanceArchivoDAO().guardar(archivo);

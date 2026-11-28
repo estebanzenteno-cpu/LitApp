@@ -4,12 +4,15 @@ import mx.lilapp.delegate.DelegateArchivo;
 import mx.lilapp.delegate.DelegateCliente;
 import mx.lilapp.entity.Archivo;
 import mx.lilapp.entity.Cliente;
+import mx.lilapp.entity.EstatusCliente;
 import mx.lilapp.exception.NegocioException;
+import mx.lilapp.seguridad.RolAcceso;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 public class FacadeArchivo {
 
@@ -28,6 +31,7 @@ public class FacadeArchivo {
     public static final String MSG_ELIMINACION_CANCELADA = "Eliminación cancelada. El archivo no se modificó.";
     public static final String MSG_ELIMINAR_SOLO_GERENTE = "Solo el gerente puede eliminar archivos.";
     public static final String MSG_MOD_SOLO_GERENTE = "Solo el gerente puede modificar o reemplazar archivos.";
+    public static final String MSG_SUBIR_SIN_PERMISO = "Solo el personal de la empresa puede subir archivos.";
 
     private static final int MAX_NOMBRE = 100;
     private static final int MAX_DESCRIPCION = 255;
@@ -44,8 +48,10 @@ public class FacadeArchivo {
      * Elimina un archivo. Devuelve la ruta de su CDR almacenado.
      * Lanza NegocioException si no se indico archivo o ya no existe.
      */
-    public String eliminarArchivo(Integer idArchivo) {
-        // TODO (cuando exista login): si el usuario no es gerente -> NegocioException(MSG_ELIMINAR_SOLO_GERENTE)
+    public String eliminarArchivo(Integer idArchivo, RolAcceso rol) {
+        if (rol != RolAcceso.GERENTE) {
+            throw new NegocioException(MSG_ELIMINAR_SOLO_GERENTE);
+        }
         if (idArchivo == null) {
             throw new NegocioException(MSG_ELIMINAR_SIN_SELECCION);
         }
@@ -62,9 +68,12 @@ public class FacadeArchivo {
      * Devuelve la lista de errores (vacia si todo esta bien).
      */
     public List<String> validarModificacion(String nombre, String descripcion, Integer idCliente,
-                                            String nombreArchivoNuevo, long tamanoNuevo) {
+                                            String nombreArchivoNuevo, long tamanoNuevo, RolAcceso rol) {
         List<String> errores = new ArrayList<>();
-        // TODO (cuando exista login): si el usuario no es gerente -> errores.add(MSG_MOD_SOLO_GERENTE)
+        if (rol != RolAcceso.GERENTE) {
+            errores.add(MSG_MOD_SOLO_GERENTE);
+            return errores;
+        }
         if (vacio(nombre) || vacio(descripcion) || idCliente == null) {
             errores.add(MSG_MOD_CAMPOS);
             return errores;
@@ -92,8 +101,8 @@ public class FacadeArchivo {
      * @param rutaNueva ruta del CDR de reemplazo, o null si se conserva el actual
      */
     public Archivo modificarArchivo(Integer idArchivo, String nombre, String descripcion, Integer idCliente,
-                                    String nombreArchivoNuevo, long tamanoNuevo, String rutaNueva) {
-        List<String> errores = validarModificacion(nombre, descripcion, idCliente, nombreArchivoNuevo, tamanoNuevo);
+                                    String nombreArchivoNuevo, long tamanoNuevo, String rutaNueva, RolAcceso rol) {
+        List<String> errores = validarModificacion(nombre, descripcion, idCliente, nombreArchivoNuevo, tamanoNuevo, rol);
         if (!errores.isEmpty()) {
             throw new NegocioException(String.join(" ", errores));
         }
@@ -113,7 +122,9 @@ public class FacadeArchivo {
 
     /** Devuelve los clientes activos para el selector del formulario. */
     public List<Cliente> consultarClientes() {
-        return delegateCliente.listarActivos();
+        return delegateCliente.listar().stream()
+                .filter(c -> c.getEstatus() == EstatusCliente.activo)
+                .collect(Collectors.toList());
     }
 
     /** Valida datos obligatorios, extension CDR y tamano; devuelve la lista de errores (vacia si todo esta bien). */
@@ -165,7 +176,11 @@ public class FacadeArchivo {
      * Valida y guarda el archivo con la fecha actual.
      * @param rutaArchivo ruta donde quedo almacenado el CDR
      */
-    public Archivo subirArchivo(String nombre, String descripcion, Integer idCliente, String nombreArchivo, long tamano, String rutaArchivo) {
+    public Archivo subirArchivo(String nombre, String descripcion, Integer idCliente, String nombreArchivo, long tamano, String rutaArchivo,
+                                 RolAcceso rol, String nombreUsuario) {
+        if (rol == null || !rol.esInterno()) {
+            throw new NegocioException(MSG_SUBIR_SIN_PERMISO);
+        }
         List<String> errores = validarDatos(nombre, descripcion, idCliente, nombreArchivo, tamano);
         if (!errores.isEmpty()) {
             throw new NegocioException(String.join(". ", errores));
@@ -181,7 +196,7 @@ public class FacadeArchivo {
         archivo.setCliente(cliente);
         archivo.setArchivoCdr(rutaArchivo);
         archivo.setFecha(LocalDateTime.now());
-        delegateArchivo.guardar(archivo);
+        delegateArchivo.guardar(archivo, nombreUsuario);
         return archivo;
     }
 

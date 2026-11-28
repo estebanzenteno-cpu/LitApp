@@ -9,7 +9,7 @@ import jakarta.persistence.EntityManager;
 
 import java.util.List;
 
-public ArchivoDAO extends AbstractDAO<Archivo> {
+public class ArchivoDAO extends AbstractDAO<Archivo> {
 
     /** Indica que este DAO trabaja con la entidad Archivo. */
     public ArchivoDAO() {
