@@ -1081,3 +1081,133 @@ body .ui-button.lit-boton.lit-boton-eliminar:enabled:hover {
     opacity: .85;
     text-align: center;
 }
+
+.lit-login {
+    max-width: 420px;
+    margin: 48px auto;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #f3f3f3;
+    border-radius: 8px;
+    box-shadow: var(--lit-sombra);
+}
+
+.lit-login h1 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    text-align: center;
+}
+
+.lit-login .ui-outputlabel {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-login .ui-inputfield,
+.lit-login .ui-password,
+.lit-login .ui-password input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.lit-login .ui-inputfield {
+    height: 38px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 8px;
+    background: var(--lit-verde);
+    color: var(--lit-texto);
+    font-family: var(--lit-fuente);
+    box-shadow: var(--lit-sombra);
+}
+
+.lit-login .ui-inputfield::placeholder {
+    color: var(--lit-placeholder);
+}
+
+.lit-login .ui-inputfield:focus {
+    outline: 2px solid var(--lit-gris-oscuro);
+}
+
+body .lit-login .lit-login-boton {
+    margin-top: 12px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: var(--lit-gris-oscuro);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: var(--lit-sombra);
+}
+
+body .lit-login .lit-login-boton:hover {
+    background: #3e4148;
+}
+
+.lit-login a {
+    text-align: center;
+    color: var(--lit-gris-oscuro);
+    font-weight: 600;
+}
+
+/* ===== Menú principal por módulos ===== */
+.menu-pregunta {
+    margin: 1rem 0 0;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+.menu-modulos {
+    max-width: 720px;
+    margin: 2.5rem auto 0;
+}
+
+.tarjeta-pendiente {
+    cursor: not-allowed;
+    opacity: .5;
+}
+
+.tarjeta-pendiente:hover .tarjeta-icono {
+    transform: none;
+    filter: none;
+}
+
+.tarjeta-aviso {
+    margin-top: -.35rem;
+    font-size: .62rem;
+    font-weight: 700;
+    color: var(--lit-gris-oscuro);
+}
+
+/* ===== Encabezado: rol y cerrar sesión ===== */
+.lit-titulo {
+    flex: 1;
+    text-align: center;
+}
+
+.lit-sesion {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+}
+
+.lit-rol {
+    color: #c9dfc3;
+    font-size: .85rem;
+}
+
+body .lit-sesion .lit-cerrar-sesion {
+    border: none;
+    border-radius: 6px;
+    background: #3c4047;
+    color: #fff;
+    font-weight: 700;
+    font-size: .8rem;
+}
+
+body .lit-sesion .lit-cerrar-sesion:hover {
+    background: #2f3238;
+}

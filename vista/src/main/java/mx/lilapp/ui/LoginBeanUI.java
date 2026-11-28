@@ -57,6 +57,14 @@ public class LoginBeanUI {
                 == RolAcceso.GERENTE;
     }
 
+    public String getRolTexto() {
+        Object rol = FacesContext.getCurrentInstance().getExternalContext().getSessionMap().get(ROL_SESION);
+        if (rol == RolAcceso.GERENTE) return "Gerente";
+        if (rol == RolAcceso.EMPLEADO) return "Empleado";
+        if (rol == RolAcceso.CLIENTE) return "Cliente";
+        return "";
+    }
+
     private String error(String mensaje) {
         FacesContext.getCurrentInstance().addMessage(null,
                 new FacesMessage(FacesMessage.SEVERITY_ERROR, mensaje, null));
