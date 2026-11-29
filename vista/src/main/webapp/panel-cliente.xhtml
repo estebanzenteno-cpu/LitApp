@@ -1,21 +1,169 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:jsf="jakarta.faces"
+      xmlns:ui="jakarta.faces.facelets"
       xmlns:p="http://primefaces.org/ui">
 <h:head>
-    <title>Panel de cliente | LitApp</title>
+    <title>Cotización | LitApp</title>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <h:outputStylesheet name="css/styles.css"/>
 </h:head>
 <h:body styleClass="lit-body">
     <header class="lit-header">
         <span class="lit-logo">LitApp</span>
-        <span class="lit-titulo">PANEL DE CLIENTE</span>
+        <span class="lit-titulo">COTIZACIÓN</span>
         <h:form id="frmSalir">
-            <p:commandButton value="Cerrar sesión" action="#{loginUI.cerrarSesion}" ajax="false"/>
+            <p:commandButton value="Cerrar sesión" action="#{loginUI.cerrarSesion}" ajax="false" styleClass="lit-cot-salir"/>
         </h:form>
     </header>
     <main class="lit-main">
         <p:growl showDetail="false"/>
+
+        <h:panelGroup id="cotizacion" layout="block" styleClass="lit-cot">
+
+            <!-- Paso 1: catalogo de productos -->
+            <h:form id="frmCatalogo" rendered="#{cotizacionUI.paso eq 1}">
+                <span class="lit-cot-paso">Paso 1 de 2 · Elige un producto</span>
+                <h1 class="lit-cot-titulo">Catálogo de productos</h1>
+
+                <div class="lit-cot-tipos">
+                    <p:commandButton value="Todos" action="#{cotizacionUI.filtrarPorTipo(null)}"
+                                     process="@this" update=":cotizacion"
+                                     styleClass="lit-cot-tipo #{cotizacionUI.tipoFiltro == null ? 'lit-cot-tipo-activo' : ''}"/>
+                    <ui:repeat value="#{cotizacionUI.tiposProducto}" var="t">
+                        <p:commandButton value="#{t.nombreProducto}"
+                                         action="#{cotizacionUI.filtrarPorTipo(t.idTipodeProducto)}"
+                                         process="@this" update=":cotizacion"
+                                         styleClass="lit-cot-tipo #{cotizacionUI.tipoFiltro == t.idTipodeProducto ? 'lit-cot-tipo-activo' : ''}"/>
+                    </ui:repeat>
+                </div>
+
+                <h:panelGroup layout="block" styleClass="lit-cot-aviso-error"
+                              rendered="#{not empty cotizacionUI.mensajeError}">
+                    <h:outputText value="#{cotizacionUI.mensajeError}"/>
+                </h:panelGroup>
+
+                <div class="lit-cot-catalogo">
+                    <ui:repeat value="#{cotizacionUI.productosVisibles}" var="prod">
+                        <div class="lit-cot-producto #{cotizacionUI.esSeleccionado(prod) ? 'lit-cot-producto-seleccionado' : ''}">
+                            <div class="lit-cot-producto-imagen">Imagen del producto</div>
+                            <div class="lit-cot-producto-info">
+                                <h3><h:outputText value="#{prod.nombre}"/></h3>
+                                <p><h:outputText value="#{prod.descripcion}"/></p>
+                                <strong>
+                                    <h:outputText value="#{prod.precio}">
+                                        <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                    </h:outputText> c/u
+                                </strong>
+                            </div>
+                            <p:commandButton value="#{cotizacionUI.esSeleccionado(prod) ? '✓ Seleccionado' : 'Seleccionar'}"
+                                             action="#{cotizacionUI.seleccionarProducto(prod)}"
+                                             process="@this" update=":cotizacion"
+                                             styleClass="lit-cot-boton-producto #{cotizacionUI.esSeleccionado(prod) ? 'lit-cot-boton-seleccionado' : ''}"/>
+                        </div>
+                    </ui:repeat>
+                </div>
+
+                <h:outputText value="No hay productos disponibles por el momento." styleClass="lit-cot-vacio"
+                              rendered="#{empty cotizacionUI.productosVisibles}"/>
+
+                <div class="lit-cot-acciones">
+                    <p:commandButton value="Continuar" action="#{cotizacionUI.continuar}"
+                                     process="@this" update=":cotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                </div>
+            </h:form>
+
+            <!-- Paso 2: formulario de cotizacion y resumen -->
+            <h:form id="frmCotizar" rendered="#{cotizacionUI.paso eq 2}">
+                <span class="lit-cot-paso">Paso 2 de 2 · Datos de tu cotización</span>
+                <h1 class="lit-cot-titulo">Cotizar: <h:outputText value="#{cotizacionUI.productoSeleccionado.nombre}"/></h1>
+
+                <div class="lit-cot-contenido">
+                    <section class="lit-cot-tarjeta lit-cot-formulario">
+                        <h2>Datos del producto</h2>
+
+                        <h:panelGroup layout="block" styleClass="lit-cot-aviso-error"
+                                      rendered="#{not empty cotizacionUI.mensajeError}">
+                            <h:outputText value="#{cotizacionUI.mensajeError}"/>
+                        </h:panelGroup>
+
+                        <div class="lit-cot-fila">
+                            <div class="lit-cot-campo">
+                                <label for="frmCotizar:cantidad">Cantidad *</label>
+                                <p:inputText id="cantidad" value="#{cotizacionUI.cantidad}" maxlength="9"
+                                             styleClass="lit-cot-input #{empty cotizacionUI.errores.cantidad ? '' : 'lit-cot-invalido'}"/>
+                                <h:outputText value="#{cotizacionUI.errores.cantidad}" styleClass="lit-cot-error"
+                                              rendered="#{not empty cotizacionUI.errores.cantidad}"/>
+                            </div>
+                            <div class="lit-cot-campo" jsf:rendered="#{cotizacionUI.requiereTalla}">
+                                <label>Talla *</label>
+                                <p:selectOneMenu id="talla" value="#{cotizacionUI.talla}"
+                                                 styleClass="lit-cot-select #{empty cotizacionUI.errores.talla ? '' : 'lit-cot-invalido'}">
+                                    <f:selectItem itemLabel="Selecciona una talla" itemValue="#{null}" noSelectionOption="true"/>
+                                    <f:selectItems value="#{cotizacionUI.tallas}"/>
+                                </p:selectOneMenu>
+                                <h:outputText value="#{cotizacionUI.errores.talla}" styleClass="lit-cot-error"
+                                              rendered="#{not empty cotizacionUI.errores.talla}"/>
+                            </div>
+                        </div>
+
+                        <div class="lit-cot-campo">
+                            <label for="frmCotizar:color">Color *</label>
+                            <p:inputText id="color" value="#{cotizacionUI.color}" maxlength="50"
+                                         styleClass="lit-cot-input #{empty cotizacionUI.errores.color ? '' : 'lit-cot-invalido'}"/>
+                            <h:outputText value="#{cotizacionUI.errores.color}" styleClass="lit-cot-error"
+                                          rendered="#{not empty cotizacionUI.errores.color}"/>
+                        </div>
+
+                        <div class="lit-cot-campo">
+                            <label for="frmCotizar:especificaciones">Especificaciones adicionales</label>
+                            <p:inputTextarea id="especificaciones" value="#{cotizacionUI.especificaciones}"
+                                             placeholder="Detalles extra (opcional)" maxlength="255" rows="4"
+                                             styleClass="lit-cot-input lit-cot-textarea #{empty cotizacionUI.errores.especificaciones ? '' : 'lit-cot-invalido'}"/>
+                            <h:outputText value="#{cotizacionUI.errores.especificaciones}" styleClass="lit-cot-error"
+                                          rendered="#{not empty cotizacionUI.errores.especificaciones}"/>
+                        </div>
+
+                        <div class="lit-cot-acciones">
+                            <p:commandButton value="Regresar" action="#{cotizacionUI.regresar}"
+                                             process="@this" update=":cotizacion" styleClass="lit-cot-boton"/>
+                            <p:commandButton value="Cotizar" action="#{cotizacionUI.cotizar}"
+                                             process="@form" update=":cotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                        </div>
+                    </section>
+
+                    <section class="lit-cot-tarjeta lit-cot-resumen">
+                        <h2>Resumen de cotización</h2>
+
+                        <h:panelGroup layout="block" styleClass="lit-cot-resumen-vacio"
+                                      rendered="#{empty cotizacionUI.cotizacion}">
+                            <h:outputText value="Completa el formulario para ver tu cotización."/>
+                        </h:panelGroup>
+
+                        <h:panelGroup layout="block" rendered="#{not empty cotizacionUI.cotizacion}">
+                            <div class="lit-cot-linea"><span>Producto</span>
+                                <strong><h:outputText value="#{cotizacionUI.cotizacion.detalles[0].producto.nombre}"/></strong></div>
+                            <div class="lit-cot-linea"><span>Cantidad</span>
+                                <strong><h:outputText value="#{cotizacionUI.cotizacion.detalles[0].cantidad}"/></strong></div>
+                            <div class="lit-cot-linea"><span>Precio unitario</span>
+                                <strong><h:outputText value="#{cotizacionUI.cotizacion.detalles[0].precioUnitario}">
+                                    <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                </h:outputText></strong></div>
+                            <div class="lit-cot-linea"><span>Subtotal</span>
+                                <strong><h:outputText value="#{cotizacionUI.cotizacion.detalles[0].subtotal}">
+                                    <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                </h:outputText></strong></div>
+                            <div class="lit-cot-linea lit-cot-total"><span>Total</span>
+                                <strong><h:outputText value="#{cotizacionUI.cotizacion.total}">
+                                    <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                </h:outputText></strong></div>
+                        </h:panelGroup>
+                    </section>
+                </div>
+            </h:form>
+
+        </h:panelGroup>
     </main>
 </h:body>
 </html>
