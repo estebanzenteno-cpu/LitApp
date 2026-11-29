@@ -48,18 +48,22 @@
             <h:outputText value="#{consultaArchivoUI.resumenBusqueda}" styleClass="lit-resumen-busqueda"
                           rendered="#{consultaArchivoUI.busquedaActiva and not empty consultaArchivoUI.archivos}"/>
 
-            <div class="lit-archivos-encabezado">
+            <div class="lit-archivos-encabezado lit-con-accion">
                 <span>Nombre</span>
                 <span>Cliente</span>
                 <span>Fecha</span>
+                <span>Acción</span>
             </div>
 
             <h:panelGroup layout="block" rendered="#{not empty consultaArchivoUI.archivos}">
                 <ui:repeat value="#{consultaArchivoUI.archivos}" var="a">
-                    <div class="lit-archivos-fila">
+                    <div class="lit-archivos-fila lit-con-accion #{consultaArchivoUI.esArchivoConError(a) ? 'lit-fila-error' : ''}">
                         <h:outputText value="#{a.nombre}" styleClass="lit-celda"/>
                         <h:outputText value="#{consultaArchivoUI.nombreCliente(a)}" styleClass="lit-celda"/>
                         <h:outputText value="#{consultaArchivoUI.fecha(a)}" styleClass="lit-celda"/>
+                        <p:commandButton value="Descargar" ajax="false" process="@this"
+                                         action="#{consultaArchivoUI.descargarArchivo(a.idArchivo)}"
+                                         styleClass="lit-boton lit-boton-descargar"/>
                     </div>
                 </ui:repeat>
             </h:panelGroup>
@@ -67,6 +71,10 @@
             <h:panelGroup layout="block" styleClass="lit-archivos-vacio"
                           rendered="#{empty consultaArchivoUI.archivos}">
                 <h:outputText value="#{consultaArchivoUI.mensajeVacio}"/>
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="lit-aviso-error-descarga"
+                          rendered="#{not empty consultaArchivoUI.errorDescarga}">
+                <h:outputText value="#{consultaArchivoUI.errorDescarga}"/>
             </h:panelGroup>
         </h:panelGroup>
     </h:form>

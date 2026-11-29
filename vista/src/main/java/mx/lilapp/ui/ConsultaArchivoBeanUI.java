@@ -16,6 +16,16 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
 @Named("consultaArchivoUI")
 @ViewScoped
 public class ConsultaArchivoBeanUI implements Serializable {
@@ -37,6 +47,8 @@ public class ConsultaArchivoBeanUI implements Serializable {
     private LocalDate fechaInicio;
     private LocalDate fechaFin;
     private String errorFechas;
+    private String errorDescarga;
+    private Integer idArchivoError;
 
     @PostConstruct
     /** Inicializa el helper y carga la lista. */
@@ -119,6 +131,42 @@ public class ConsultaArchivoBeanUI implements Serializable {
         return archivo.getFecha() == null ? "" : archivo.getFecha().format(FORMATO_FECHA);
     }
 
+    public void descargarArchivo(Integer idArchivo) {
+        errorDescarga = null;
+        idArchivoError = null;
+        try {
+            Archivo archivo = helper.obtenerParaDescarga(idArchivo);
+            Path ruta = Paths.get(archivo.getArchivoCdr());
+            String nombre = helper.nombreDescarga(archivo);
+            String nombreUtf8 = URLEncoder.encode(nombre, StandardCharsets.UTF_8).replace("+", "%20");
+
+            FacesContext fc = FacesContext.getCurrentInstance();
+            ExternalContext ec = fc.getExternalContext();
+            ec.responseReset();
+            ec.setResponseContentType("application/octet-stream");
+            ec.setResponseContentLength((int) Files.size(ruta));
+            ec.setResponseHeader("Content-Disposition",
+                    "attachment; filename=\"" + nombre.replaceAll("[^\\x20-\\x7E]", "_")
+                            + "\"; filename*=UTF-8''" + nombreUtf8);
+            try (OutputStream salida = ec.getResponseOutputStream()) {
+                Files.copy(ruta, salida);
+            }
+            fc.responseComplete();
+        } catch (NegocioException e) {
+            errorDescarga = e.getMessage();
+            idArchivoError = idArchivo;
+        } catch (IOException | RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo descargar el archivo " + idArchivo, e);
+            errorDescarga = "El archivo " + mx.lilapp.facade.FacadeArchivo.MSG_NO_DISPONIBLE;
+            idArchivoError = idArchivo;
+        }
+    }
+
+    public boolean esArchivoConError(Archivo archivo) {
+        return idArchivoError != null && idArchivoError.equals(archivo.getIdArchivo());
+    }
+
+    public String getErrorDescarga() { return errorDescarga; }
     public boolean isBusquedaActiva() { return busquedaActiva; }
     public String getErrorFechas() { return errorFechas; }
     public String getFiltroNombre() { return filtroNombre; }

@@ -34,6 +34,7 @@ public class FacadeArchivo {
     public static final String MSG_MOD_SOLO_GERENTE = "Solo el gerente puede modificar o reemplazar archivos.";
     public static final String MSG_SUBIR_SIN_PERMISO = "Solo el personal de la empresa puede subir archivos.";
     public static final String MSG_FECHAS = "La fecha inicial no puede ser mayor que la fecha final.";
+    public static final String MSG_NO_DISPONIBLE = "no está disponible. Intente más tarde.";
 
     private static final int MAX_NOMBRE = 100;
     private static final int MAX_DESCRIPCION = 255;
@@ -209,6 +210,14 @@ public class FacadeArchivo {
         archivo.setArchivoCdr(rutaArchivo);
         archivo.setFecha(LocalDateTime.now());
         delegateArchivo.guardar(archivo, nombreUsuario);
+        return archivo;
+    }
+
+    public Archivo obtenerArchivoParaDescarga(Integer idArchivo) {
+        Archivo archivo = idArchivo == null ? null : delegateArchivo.buscarPorId(idArchivo);
+        if (archivo == null || vacio(archivo.getArchivoCdr())) {
+            throw new NegocioException("El archivo " + MSG_NO_DISPONIBLE);
+        }
         return archivo;
     }
 

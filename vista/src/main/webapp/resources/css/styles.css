@@ -1574,3 +1574,32 @@ body .ui-button.lit-boton.lit-boton-eliminar-archivo:enabled:hover {
         grid-template-columns: 1fr 1fr;
     }
 }
+
+.lit-archivos-encabezado.lit-con-accion,
+.lit-archivos-fila.lit-con-accion {
+    grid-template-columns: 5fr 5fr 3fr 2.4fr;
+}
+
+body .ui-button.lit-boton-descargar {
+    padding: .2rem .6rem;
+    font-size: .75rem;
+}
+
+.lit-archivos-fila.lit-fila-error {
+    outline: 2px solid var(--lit-gris-oscuro);
+}
+
+.lit-aviso-error-descarga {
+    padding: .8rem 1.2rem;
+    border-left: 6px solid var(--lit-rojo);
+    border-radius: 8px;
+    background: #f2c9cd;
+    color: #1f1f1f;
+    font-weight: 700;
+}
+
+.lit-archivos-fila.lit-con-accion .lit-boton-descargar {
+    margin: 0;
+    align-self: center;
+    justify-self: end;
+}

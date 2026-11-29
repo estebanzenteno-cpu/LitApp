@@ -98,6 +98,21 @@ public class ArchivoHelper implements Serializable {
         return ServiceFacadeLocator.getInstanceFacadeArchivo().consultarArchivo(idArchivo);
     }
 
+    public Archivo obtenerParaDescarga(Integer idArchivo) {
+        Archivo archivo = ServiceFacadeLocator.getInstanceFacadeArchivo().obtenerArchivoParaDescarga(idArchivo);
+        if (!Files.isRegularFile(Paths.get(archivo.getArchivoCdr()))) {
+            throw new mx.lilapp.exception.NegocioException(
+                    "El archivo \"" + nombreDescarga(archivo) + "\" " + FacadeArchivo.MSG_NO_DISPONIBLE);
+        }
+        return archivo;
+    }
+
+    public String nombreDescarga(Archivo archivo) {
+        String nombre = archivo.getNombre() == null ? "archivo" : archivo.getNombre().trim();
+        nombre = nombre.replaceAll("[\\\\/:*?\"<>|]", "_");
+        return nombre.toLowerCase(Locale.ROOT).endsWith(".cdr") ? nombre : nombre + ".cdr";
+    }
+
     /** Valida los datos de una modificacion; devuelve la lista de errores. */
     public List<String> validarModificacion(String nombre, String descripcion, Integer idCliente,
                                             String nombreNuevo, long tamanoNuevo) {
