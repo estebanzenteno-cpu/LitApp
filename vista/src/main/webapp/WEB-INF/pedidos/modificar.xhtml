@@ -1,0 +1,124 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmModificarPedido" styleClass="lit-ped lit-ped-modificar">
+        <p:messages id="avisos" showDetail="false" closable="true"/>
+
+        <h:panelGroup rendered="#{not modificarPedidoUI.enEdicion}" layout="block">
+            <div class="lit-ped-titulo-fila">
+                <h2 class="lit-ped-subtitulo">Selecciona un pedido</h2>
+                <h:outputText value="#{modificarPedidoUI.resumen}" styleClass="lit-ped-contador"/>
+            </div>
+
+            <h:panelGroup rendered="#{modificarPedidoUI.errorCarga}" layout="block" styleClass="lit-ped-error">
+                <h:outputText value="#{modificarPedidoUI.errorCarga}"/>
+                <p:commandButton value="Reintentar" action="#{modificarPedidoUI.cargarPedidos}"
+                                 process="@this" update="@form" styleClass="lit-boton lit-ped-boton"/>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{not modificarPedidoUI.errorCarga}" layout="block">
+                <p:inputText id="busqueda" value="#{modificarPedidoUI.busqueda}"
+                             placeholder="Buscar por número de pedido o cliente"
+                             styleClass="lit-ped-busqueda" autocomplete="off">
+                    <p:ajax event="keyup" update="listaPedidos" delay="250"/>
+                </p:inputText>
+
+                <h:panelGroup id="listaPedidos" layout="block" styleClass="lit-ped-tabla">
+                    <h:panelGroup rendered="#{not empty modificarPedidoUI.pedidosFiltrados}" layout="block">
+                        <div class="lit-ped-fila lit-ped-fila-modificar lit-ped-titulos">
+                            <span>Folio</span><span>Cliente</span><span>Estatus</span><span></span>
+                        </div>
+                        <ui:repeat value="#{modificarPedidoUI.pedidosFiltrados}" var="ped">
+                            <div class="lit-ped-fila lit-ped-fila-modificar">
+                                <span class="lit-ped-folio">#{modificarPedidoUI.folio(ped)}</span>
+                                <span>#{modificarPedidoUI.nombreCliente(ped)}</span>
+                                <span>#{modificarPedidoUI.textoEstatus(ped.estatus)}</span>
+                                <p:commandButton value="MODIFICAR" action="#{modificarPedidoUI.prepararEdicion(ped)}"
+                                                 process="@this" update="@form :titulo"
+                                                 styleClass="lit-boton lit-ped-boton"/>
+                            </div>
+                        </ui:repeat>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{empty modificarPedidoUI.pedidosFiltrados}" layout="block"
+                                  styleClass="lit-ped-vacio">
+                        <strong>No hay pedidos para modificar.</strong>
+                        <span>Prueba otra búsqueda o registra un pedido.</span>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{modificarPedidoUI.enEdicion}" layout="block" styleClass="lit-ped-formulario">
+            <h2 class="lit-ped-subtitulo">Modificar pedido #{modificarPedidoUI.folioEdicion}</h2>
+            <p class="lit-ped-cliente"><strong>Cliente:</strong> #{modificarPedidoUI.clientePedido}</p>
+
+            <div class="lit-ped-form-grid">
+                <div class="lit-ped-campo">
+                    <p:outputLabel for="tipoTrabajo" value="Tipo de trabajo"/>
+                    <p:inputText id="tipoTrabajo" value="#{modificarPedidoUI.tipoTrabajo}" maxlength="50"
+                                 required="true" requiredMessage="El tipo de trabajo es obligatorio."/>
+                    <p:message for="tipoTrabajo"/>
+                </div>
+                <div class="lit-ped-campo">
+                    <p:outputLabel for="estatus" value="Estado del pedido"/>
+                    <p:selectOneMenu id="estatus" value="#{modificarPedidoUI.estatus}" required="true">
+                        <f:selectItems value="#{modificarPedidoUI.estatusOpciones}"/>
+                    </p:selectOneMenu>
+                    <p:message for="estatus"/>
+                </div>
+            </div>
+
+            <h3 class="lit-ped-subtitulo">Productos del pedido</h3>
+            <div class="lit-ped-tabla">
+                <div class="lit-ped-fila lit-ped-fila-edicion lit-ped-titulos">
+                    <span>Producto</span><span>Cantidad</span><span>Precio registrado</span>
+                </div>
+                <h:panelGroup id="productosPedido" layout="block">
+                    <ui:repeat value="#{modificarPedidoUI.lineas}" var="linea">
+                    <div class="lit-ped-fila lit-ped-fila-edicion">
+                        <div class="lit-ped-celda-producto">
+                        <p:selectOneMenu value="#{linea.idProducto}" styleClass="lit-ped-producto">
+                            <f:selectItems value="#{modificarPedidoUI.productos}"/>
+                            <p:ajax event="change" process="@this"
+                                    update=":frmModificarPedido:productosPedido :frmModificarPedido:totalEstimado"/>
+                        </p:selectOneMenu>
+                            <h:inputHidden value="#{linea.idDetallePedido}"/>
+                        </div>
+                        <div class="lit-ped-celda-cantidad">
+                        <p:inputNumber value="#{linea.cantidad}" decimalPlaces="0" minValue="1"
+                                       maxValue="100000" styleClass="lit-ped-cantidad">
+                            <p:ajax event="change" process="@this" update=":frmModificarPedido:totalEstimado"/>
+                        </p:inputNumber>
+                        </div>
+                        <h:panelGroup layout="block" styleClass="lit-ped-celda-precio">
+                            <h:outputText value="#{modificarPedidoUI.precioActual(linea)}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText>
+                        </h:panelGroup>
+                    </div>
+                    </ui:repeat>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{empty modificarPedidoUI.lineas}" layout="block" styleClass="lit-ped-vacio">
+                    Este pedido no tiene líneas de producto.
+                </h:panelGroup>
+            </div>
+            <p class="lit-ped-ayuda">Al guardar, el sistema usa los precios vigentes de cada producto.</p>
+            <h:panelGroup id="totalEstimado" layout="block" styleClass="lit-ped-total-estimado">
+                Total estimado:
+                <h:outputText value="#{modificarPedidoUI.totalEstimado}">
+                    <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                </h:outputText>
+            </h:panelGroup>
+
+            <div class="lit-ped-acciones-edicion">
+                <p:commandButton value="Cancelar" action="#{modificarPedidoUI.cancelarEdicion}"
+                                 process="@this" update="@form :titulo" styleClass="lit-boton lit-ped-boton-secundario"/>
+                <p:commandButton value="Guardar cambios" action="#{modificarPedidoUI.guardarCambios}"
+                                 process="@form" update="@form :msgs" styleClass="lit-boton lit-ped-boton"/>
+            </div>
+        </h:panelGroup>
+    </h:form>
+</ui:composition>
