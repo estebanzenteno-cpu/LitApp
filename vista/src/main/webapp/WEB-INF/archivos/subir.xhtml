@@ -19,6 +19,9 @@
                 <f:selectItems value="#{archivoUI.opcionesCliente}"/>
             </p:selectOneMenu>
 
+            <p:inputText id="descripcion" value="#{archivoUI.descripcion}" placeholder="Descripción"
+                         maxlength="255" styleClass="lit-input lit-ancho"/>
+
             <p:inputText id="fecha" disabled="true" placeholder="Fecha: automática"
                          styleClass="lit-input lit-ancho lit-input-opcional"/>
 
@@ -34,7 +37,7 @@
 
             <div class="lit-acciones lit-acciones-archivo">
                 <p:commandButton value="Subir" action="#{archivoUI.subirArchivo}"
-                                 process="@this nombre cliente" update="@form :msgs" styleClass="lit-boton"/>
+                                 process="@this nombre cliente descripcion" update="@form :msgs" styleClass="lit-boton"/>
                 <p:commandButton value="Limpiar formulario" action="#{archivoUI.limpiar}"
                                  process="@this" update="@form" styleClass="lit-boton">
                     <p:resetInput target="@form"/>
