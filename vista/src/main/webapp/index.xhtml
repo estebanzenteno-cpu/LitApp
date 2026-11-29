@@ -31,15 +31,16 @@
                         </span>
                         <span class="tarjeta-texto">PROVEEDORES</span>
                     </p:commandLink>
-                    <span class="tarjeta tarjeta-pendiente" title="Disponible próximamente">
+                    <p:commandLink action="#{navegacionUI.ir('modulo-tipos')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta"
+                                   rendered="#{loginUI.gerente}">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
                                 <path d="M20 12h30l32 32-26 26-36-34z"/><circle cx="33" cy="25" r="5" class="hueco"/>
                             </svg>
                         </span>
                         <span class="tarjeta-texto">TIPOS DE PRODUCTO</span>
-                        <span class="tarjeta-aviso">PRÓXIMAMENTE</span>
-                    </span>
+                    </p:commandLink>
                     <p:commandLink action="#{navegacionUI.ir('modulo-archivos')}" process="@this"
                                    update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
                         <span class="tarjeta-icono">
@@ -269,6 +270,19 @@
                     </p:commandLink>
                 </nav>
 
+                <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-tipos'}">
+                    <p:commandLink action="#{navegacionUI.ir('registrar-tipo')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M14 12h28l30 30-24 24-34-32z"/><circle cx="27" cy="25" r="5" class="hueco"/>
+                                <path d="M80 8v18M71 17h18" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">REGISTRAR TIPO</span>
+                    </p:commandLink>
+                </nav>
+
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-usuarios'}">
                     <p:commandLink action="#{navegacionUI.ir('crear-cuenta')}" process="@this"
                                    update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
@@ -284,6 +298,10 @@
                 </nav>
 
             </h:form>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'registrar-tipo'}">
+                <ui:include src="/WEB-INF/tipos/registrar.xhtml"/>
+            </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'registrar'}">
                 <ui:include src="/WEB-INF/clientes/registrar.xhtml"/>

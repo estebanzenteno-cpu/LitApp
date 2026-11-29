@@ -1603,3 +1603,22 @@ body .ui-button.lit-boton-descargar {
     align-self: center;
     justify-self: end;
 }
+
+body .ui-inputfield.lit-input.lit-input-error {
+    outline: 2px solid var(--lit-rojo);
+}
+
+.lit-ayuda {
+    display: block;
+    margin: .4rem 0 0;
+    font-size: .75rem;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-error-campo {
+    display: block;
+    margin: .4rem 0 0;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--lit-rojo);
+}

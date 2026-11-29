@@ -2,10 +2,16 @@ package mx.lilapp.facade;
 
 import mx.lilapp.delegate.DelegateTipoProducto;
 import mx.lilapp.entity.TipoProducto;
+import mx.lilapp.exception.NegocioException;
 
 import java.util.List;
 
 public class FacadeTipoProducto {
+
+    public static final String MSG_NOMBRE_OBLIGATORIO = "El nombre del tipo de producto es obligatorio.";
+    public static final String MSG_NOMBRE_REPETIDO = "Ya existe un tipo de producto con ese nombre.";
+    public static final String MSG_NOMBRE_LARGO = "El nombre no puede tener más de 50 caracteres.";
+    public static final String MSG_REGISTRO_EXITOSO = "Tipo de producto registrado con éxito.";
 
     private final DelegateTipoProducto delegateTipoProducto = new DelegateTipoProducto();
 
@@ -32,5 +38,27 @@ public class FacadeTipoProducto {
     /** Devuelve todos los tipos de producto. */
     public List<TipoProducto> listar() {
         return delegateTipoProducto.listar();
+    }
+
+    public TipoProducto registrar(String nombre) {
+        String limpio = validarNombre(nombre);
+        TipoProducto tipo = new TipoProducto();
+        tipo.setNombreProducto(limpio);
+        delegateTipoProducto.guardar(tipo);
+        return tipo;
+    }
+
+    private String validarNombre(String nombre) {
+        String limpio = nombre == null ? "" : nombre.strip().replaceAll("\\s+", " ");
+        if (limpio.isEmpty()) {
+            throw new NegocioException(MSG_NOMBRE_OBLIGATORIO);
+        }
+        if (limpio.length() > 50) {
+            throw new NegocioException(MSG_NOMBRE_LARGO);
+        }
+        if (delegateTipoProducto.existeNombre(limpio)) {
+            throw new NegocioException(MSG_NOMBRE_REPETIDO);
+        }
+        return limpio;
     }
 }

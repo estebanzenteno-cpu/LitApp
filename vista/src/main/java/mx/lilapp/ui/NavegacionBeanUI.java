@@ -28,6 +28,8 @@ public class NavegacionBeanUI implements Serializable {
     public static final String CONSULTAR_ARCHIVO = "consulta-archivo";
     public static final String MODIFICAR_ARCHIVO = "modificar-archivo";
     public static final String ELIMINAR_ARCHIVO = "eliminar-archivo";
+    public static final String MODULO_TIPOS = "modulo-tipos";
+    public static final String REGISTRAR_TIPO = "registrar-tipo";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -50,6 +52,9 @@ public class NavegacionBeanUI implements Serializable {
     //@Inject
     //private UsuarioBeanUI usuarioUI;
 
+    @Inject
+    private TipoProductoBeanUI tipoProductoUI;
+
     private String pagina = MENU;
 
     /** Cambia a la pantalla indicada y deja sus formularios limpios. */
@@ -58,6 +63,7 @@ public class NavegacionBeanUI implements Serializable {
         clienteUI.cancelarModificacion();
         proveedorUI.cancelarEdicion();
         //usuarioUI.limpiarRegistro();
+        tipoProductoUI.limpiarFormulario();
         if (CONSULTAR_PROVEEDOR.equals(destino) || MODIFICAR_PROVEEDOR.equals(destino)
                 || ELIMINAR_PROVEEDOR.equals(destino)) {
             proveedorUI.limpiarBusqueda();
@@ -122,6 +128,8 @@ public class NavegacionBeanUI implements Serializable {
                 return MODULO_ARCHIVOS;
             case CREAR_CUENTA:
                 return MODULO_USUARIOS;
+            case REGISTRAR_TIPO:
+                return MODULO_TIPOS;
             default:
                 return MENU;
         }
@@ -166,6 +174,10 @@ public class NavegacionBeanUI implements Serializable {
                 return "ELIMINAR PROVEEDOR";
             case CREAR_CUENTA:
                 return "CREAR CUENTA";
+            case MODULO_TIPOS:
+                return "TIPOS DE PRODUCTO";
+            case REGISTRAR_TIPO:
+                return "REGISTRAR TIPO DE PRODUCTO";
             default:
                 return "";
         }
@@ -178,7 +190,7 @@ public class NavegacionBeanUI implements Serializable {
 
     public boolean isEnModulo() {
         return MODULO_CLIENTES.equals(pagina) || MODULO_PROVEEDORES.equals(pagina)
-                || MODULO_USUARIOS.equals(pagina) || MODULO_ARCHIVOS.equals(pagina);
+                || MODULO_USUARIOS.equals(pagina) || MODULO_ARCHIVOS.equals(pagina) || MODULO_TIPOS.equals(pagina);
     }
 
     public String getPagina() {

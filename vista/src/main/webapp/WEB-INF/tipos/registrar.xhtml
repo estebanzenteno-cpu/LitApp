@@ -1,0 +1,39 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmTipoProducto" styleClass="lit-form">
+
+        <h:panelGroup rendered="#{not tipoProductoUI.registroExitoso}" layout="block">
+            <p:inputText id="nombreTipo" value="#{tipoProductoUI.nombre}"
+                         placeholder="Nombre del tipo de producto*" maxlength="50"
+                         styleClass="lit-input lit-ancho #{tipoProductoUI.errorNombre ? 'lit-input-error' : ''}"/>
+            <h:outputText value="Ejemplo: Camisas, Lonas, Papel bond" styleClass="lit-ayuda"
+                          rendered="#{not tipoProductoUI.errorNombre}"/>
+            <h:outputText value="#{tipoProductoUI.mensajeError}" styleClass="lit-error-campo"
+                          rendered="#{tipoProductoUI.errorNombre}"/>
+
+            <div class="lit-acciones">
+                <p:commandButton value="Guardar" action="#{tipoProductoUI.registrarTipoProducto}"
+                                 process="@form" update="@form :msgs" styleClass="lit-boton"/>
+                <p:commandButton value="Limpiar formulario" action="#{tipoProductoUI.limpiarFormulario}"
+                                 process="@this" update="@form" styleClass="lit-boton lit-boton-chico">
+                    <p:resetInput target="@form"/>
+                </p:commandButton>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{tipoProductoUI.registroExitoso}" layout="block" styleClass="lit-confirmacion">
+            <i class="pi pi-check-circle lit-confirmacion-icono"></i>
+            <h2 class="lit-confirmacion-titulo">Tipo de producto registrado con éxito</h2>
+            <div class="lit-resumen">
+                <strong>Nombre:</strong>
+                <h:outputText value="#{tipoProductoUI.nombreRegistrado}"/>
+            </div>
+            <p:commandButton value="Registrar otro tipo" action="#{tipoProductoUI.limpiarFormulario}"
+                             process="@this" update="@form" styleClass="lit-boton"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>
