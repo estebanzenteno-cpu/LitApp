@@ -123,6 +123,10 @@ public class ProveedorBeanUI implements Serializable{
         return opcionesProducto;
     }
 
+    public void recargarOpcionesProducto() {
+        opcionesProducto = null;
+    }
+
     public List<Proveedor> getProveedores() {
         if (proveedores == null) {
             proveedores = helper.listarProveedoresOrdenados();

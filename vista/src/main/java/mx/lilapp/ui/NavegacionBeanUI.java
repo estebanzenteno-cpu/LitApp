@@ -65,6 +65,9 @@ public class NavegacionBeanUI implements Serializable {
         clienteUI.limpiarRegistro();
         clienteUI.cancelarModificacion();
         proveedorUI.cancelarEdicion();
+        if (REGISTRAR_PROVEEDOR.equals(destino) || MODIFICAR_PROVEEDOR.equals(destino)) {
+            proveedorUI.recargarOpcionesProducto();
+        }
         //usuarioUI.limpiarRegistro();
         tipoProductoUI.limpiarFormulario();
         tipoProductoUI.cancelarModificacion();
