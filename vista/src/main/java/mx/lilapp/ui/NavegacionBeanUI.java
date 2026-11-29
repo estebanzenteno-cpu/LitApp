@@ -33,6 +33,8 @@ public class NavegacionBeanUI implements Serializable {
     public static final String CONSULTAR_TIPO = "consultar-tipo";
     public static final String MODIFICAR_TIPO = "modificar-tipo";
     public static final String ELIMINAR_TIPO = "eliminar-tipo";
+    public static final String MODULO_PEDIDOS = "modulo-pedidos";
+    public static final String CONSULTAR_PEDIDO = "consultar-pedido";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -64,6 +66,9 @@ public class NavegacionBeanUI implements Serializable {
     @Inject
     private TipoProductoBeanUI tipoProductoUI;
 
+    @Inject
+    private PedidoBeanUI pedidoUI;
+
     private String pagina = MENU;
 
     /** Cambia a la pantalla indicada y deja sus formularios limpios. */
@@ -94,6 +99,9 @@ public class NavegacionBeanUI implements Serializable {
             modificarArchivoUI.cargarArchivos();
             eliminarArchivoUI.cargarArchivos();
         }
+        if (CONSULTAR_PEDIDO.equals(destino)) {
+            pedidoUI.cargarPedidos();
+        }
         pagina = destino;
     }
 
@@ -118,6 +126,8 @@ public class NavegacionBeanUI implements Serializable {
     public void regresar() {
         if (MODIFICAR_PROVEEDOR.equals(pagina) && proveedorUI.getProveedorEdicion() != null) {
             proveedorUI.cancelarEdicion();
+        } else if (CONSULTAR_PEDIDO.equals(pagina) && pedidoUI.isEnDetalle()) {
+            pedidoUI.volverALista();
         } else if (MODIFICAR_TIPO.equals(pagina) && tipoProductoUI.isEnEdicion()) {
             tipoProductoUI.volverALista();
         } else if (MODIFICAR_ARCHIVO.equals(pagina) && modificarArchivoUI.isEnFormulario()) {
@@ -155,6 +165,8 @@ public class NavegacionBeanUI implements Serializable {
             case MODIFICAR_TIPO:
             case ELIMINAR_TIPO:
                 return MODULO_TIPOS;
+            case CONSULTAR_PEDIDO:
+                return MODULO_PEDIDOS;
             default:
                 return MENU;
         }
@@ -209,6 +221,10 @@ public class NavegacionBeanUI implements Serializable {
                 return "MODIFICAR TIPO DE PRODUCTO";
             case ELIMINAR_TIPO:
                 return "ELIMINAR TIPO DE PRODUCTO";
+            case MODULO_PEDIDOS:
+                return "PEDIDOS";
+            case CONSULTAR_PEDIDO:
+                return "CONSULTAR PEDIDOS";
             default:
                 return "";
         }
@@ -221,7 +237,8 @@ public class NavegacionBeanUI implements Serializable {
 
     public boolean isEnModulo() {
         return MODULO_CLIENTES.equals(pagina) || MODULO_PROVEEDORES.equals(pagina)
-                || MODULO_USUARIOS.equals(pagina) || MODULO_ARCHIVOS.equals(pagina) || MODULO_TIPOS.equals(pagina);
+                || MODULO_USUARIOS.equals(pagina) || MODULO_ARCHIVOS.equals(pagina) || MODULO_TIPOS.equals(pagina)
+                || MODULO_PEDIDOS.equals(pagina);
     }
 
     public String getPagina() {

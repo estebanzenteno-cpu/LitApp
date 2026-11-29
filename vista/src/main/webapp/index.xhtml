@@ -50,15 +50,15 @@
                         </span>
                         <span class="tarjeta-texto">ARCHIVOS</span>
                     </p:commandLink>
-                    <span class="tarjeta tarjeta-pendiente" title="Disponible próximamente">
+                    <p:commandLink action="#{navegacionUI.ir('modulo-pedidos')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
                                 <rect x="30" y="12" width="40" height="60" rx="4"/><rect x="40" y="6" width="20" height="11" rx="2" class="contorno"/><g class="hueco"><rect x="38" y="30" width="24" height="4"/><rect x="38" y="42" width="24" height="4"/><rect x="38" y="54" width="16" height="4"/></g>
                             </svg>
                         </span>
                         <span class="tarjeta-texto">PEDIDOS</span>
-                        <span class="tarjeta-aviso">PRÓXIMAMENTE</span>
-                    </span>
+                    </p:commandLink>
                     <span class="tarjeta tarjeta-pendiente" title="Disponible próximamente">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
@@ -270,6 +270,19 @@
                     </p:commandLink>
                 </nav>
 
+                <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-pedidos'}">
+                    <p:commandLink action="#{navegacionUI.ir('consultar-pedido')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <circle cx="42" cy="36" r="22" class="contorno"/>
+                                <path d="M58 52l22 20" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">CONSULTAR PEDIDOS</span>
+                    </p:commandLink>
+                </nav>
+
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-tipos'}">
                     <p:commandLink action="#{navegacionUI.ir('registrar-tipo')}" process="@this"
                                    update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
@@ -328,6 +341,10 @@
                 </nav>
 
             </h:form>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consultar-pedido'}">
+                <ui:include src="/WEB-INF/pedidos/consulta.xhtml"/>
+            </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'eliminar-tipo'}">
                 <ui:include src="/WEB-INF/tipos/eliminar.xhtml"/>

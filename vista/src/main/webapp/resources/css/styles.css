@@ -1912,7 +1912,6 @@ body .ui-selectonemenu.lit-cot-select.lit-cot-invalido {
 .lit-cot-total strong {
     font-size: 1.8rem;
 }
-}
 
 #frmConsultaTipo .lit-fila-proveedor {
     display: grid !important;
@@ -2052,3 +2051,137 @@ body .ui-button.lit-boton.lit-boton-borrar {
 .lit-dialogo-botones .ui-button.lit-boton {
     margin: 0;
     min-width: 110px;
+}
+
+.lit-ped {
+    width: min(1100px, 100%);
+    margin: 2rem auto;
+    padding: 0 1rem;
+    box-sizing: border-box;
+}
+
+.lit-ped-encabezado {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: .75rem;
+}
+
+.lit-ped-subtitulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-ped-contador {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-ped-tabla {
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--lit-verde);
+    box-shadow: var(--lit-sombra);
+}
+
+.lit-ped-fila {
+    display: grid;
+    grid-template-columns: .8fr 1.6fr .9fr .9fr 1.3fr .9fr 8rem;
+    align-items: center;
+    column-gap: .75rem;
+    min-height: 50px;
+    padding: 6px 4px;
+    border-bottom: 1px solid rgb(80 87 90 / 30%);
+    color: #50575a;
+}
+
+.lit-ped-fila:last-child {
+    border-bottom: 0;
+}
+
+.lit-ped-fila-detalle {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+}
+
+.lit-ped-titulos {
+    min-height: 40px;
+    border-bottom: 2px solid var(--lit-gris-oscuro);
+    font-weight: 700;
+    color: var(--lit-texto);
+}
+
+.lit-ped-folio {
+    font-weight: 700;
+    color: var(--lit-texto);
+}
+
+.lit-ped-estatus {
+    justify-self: start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    background: #e9ecef;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-ped-pendiente_anticipo { background: #fbe9c7; color: #7a5200; }
+.lit-ped-en_proceso { background: #d8e6f7; color: #1f4f86; }
+.lit-ped-finalizado { background: #e3efe0; color: #2f5a2a; }
+.lit-ped-entregado { background: #4f535a; color: #ffffff; }
+
+body .ui-button.lit-boton.lit-ped-boton {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.lit-ped-vacio,
+.lit-ped-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .5rem;
+    padding: 1.5rem;
+    border-radius: 12px;
+    background: var(--lit-verde);
+    box-shadow: var(--lit-sombra);
+    text-align: center;
+}
+
+.lit-ped-error {
+    background: #f6dadd;
+    color: var(--lit-rojo);
+    font-weight: 600;
+}
+
+.lit-ped-error .ui-button.lit-ped-boton {
+    width: auto;
+    min-width: 130px;
+}
+
+.lit-ped-datos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .4rem 1.5rem;
+    margin: .75rem 0 1rem;
+    color: var(--lit-texto);
+}
+
+.lit-ped-total {
+    font-weight: 700;
+    color: var(--lit-texto);
+}
+
+body .ui-button.lit-boton.lit-ped-volver {
+    display: block;
+    margin: 1.25rem auto 0;
+    min-width: 220px;
+}
+
+.lit-ped-fila > span > .lit-ped-estatus {
+    display: inline-block;
+}
+

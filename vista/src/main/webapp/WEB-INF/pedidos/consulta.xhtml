@@ -1,0 +1,109 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmConsultaPedido" styleClass="lit-ped">
+
+        <!-- Lista -->
+        <h:panelGroup rendered="#{not pedidoUI.enDetalle}" layout="block">
+
+            <h:panelGroup rendered="#{pedidoUI.errorCarga}" layout="block" styleClass="lit-ped-error">
+                <h:outputText value="#{pedidoUI.errorConsulta}"/>
+                <p:commandButton value="Reintentar" action="#{pedidoUI.cargarPedidos}"
+                                 process="@this" update="@form :msgs" styleClass="lit-boton lit-ped-boton"/>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{not pedidoUI.errorCarga}" layout="block">
+                <div class="lit-ped-encabezado">
+                    <span class="lit-ped-subtitulo">Pedidos registrados</span>
+                    <h:outputText value="#{pedidoUI.resumen}" styleClass="lit-ped-contador"/>
+                </div>
+
+                <h:panelGroup rendered="#{not empty pedidoUI.pedidos}" layout="block" styleClass="lit-ped-tabla">
+                    <div class="lit-ped-fila lit-ped-titulos">
+                        <span>Folio</span><span>Cliente</span><span>Fecha</span><span>Total</span>
+                        <span>Estatus</span><span>Origen</span><span></span>
+                    </div>
+                    <ui:repeat value="#{pedidoUI.pedidos}" var="ped">
+                        <div class="lit-ped-fila">
+                            <span class="lit-ped-folio">#{pedidoUI.folio(ped)}</span>
+                            <span>#{pedidoUI.nombreCliente(ped)}</span>
+                            <span>#{pedidoUI.fecha(ped)}</span>
+                            <span>
+                                <h:outputText value="#{ped.total}">
+                                    <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                </h:outputText>
+                            </span>
+                            <span>
+                                <h:outputText value="#{pedidoUI.textoEstatus(ped.estatus)}"
+                                              styleClass="lit-ped-estatus lit-ped-#{ped.estatus}"/>
+                            </span>
+                            <span>#{pedidoUI.origen(ped)}</span>
+                            <p:commandButton value="Ver detalle" action="#{pedidoUI.verDetalle(ped)}"
+                                             process="@this" update="@form :msgs"
+                                             styleClass="lit-boton lit-ped-boton"/>
+                        </div>
+                    </ui:repeat>
+                </h:panelGroup>
+
+                <h:panelGroup rendered="#{empty pedidoUI.pedidos}" layout="block" styleClass="lit-ped-vacio">
+                    <strong><h:outputText value="#{pedidoUI.mensajeVacio}"/></strong>
+                    <span>Cuando se registre un pedido aparecerá en esta lista.</span>
+                </h:panelGroup>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <!-- Detalle -->
+        <h:panelGroup rendered="#{pedidoUI.enDetalle}" layout="block" styleClass="lit-ped-detalle">
+            <h2 class="lit-ped-subtitulo">
+                Detalle del pedido <h:outputText value="#{pedidoUI.folio(pedidoUI.pedidoDetalle)}"/>
+            </h2>
+
+            <div class="lit-ped-datos">
+                <span><strong>Cliente:</strong> #{pedidoUI.nombreCliente(pedidoUI.pedidoDetalle)}</span>
+                <span><strong>Fecha de registro:</strong> #{pedidoUI.fecha(pedidoUI.pedidoDetalle)}</span>
+                <span><strong>Tipo de trabajo:</strong> <h:outputText value="#{pedidoUI.pedidoDetalle.tipoTrabajo}"/></span>
+                <span><strong>Estatus:</strong> #{pedidoUI.textoEstatus(pedidoUI.pedidoDetalle.estatus)}</span>
+                <span><strong>Origen:</strong> #{pedidoUI.origenDetalle(pedidoUI.pedidoDetalle)}</span>
+            </div>
+
+            <div class="lit-ped-tabla">
+                <div class="lit-ped-fila lit-ped-fila-detalle lit-ped-titulos">
+                    <span>Producto</span><span>Cantidad</span><span>Precio unit.</span><span>Subtotal</span>
+                </div>
+                <ui:repeat value="#{pedidoUI.pedidoDetalle.detalles}" var="d">
+                    <div class="lit-ped-fila lit-ped-fila-detalle">
+                        <span>#{d.producto.nombre}</span>
+                        <span>#{d.cantidad}</span>
+                        <span>
+                            <h:outputText value="#{d.precioUnitario}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText>
+                        </span>
+                        <span>
+                            <h:outputText value="#{d.subtotal}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText>
+                        </span>
+                    </div>
+                </ui:repeat>
+                <h:panelGroup rendered="#{empty pedidoUI.pedidoDetalle.detalles}" layout="block"
+                              styleClass="lit-ped-fila lit-ped-fila-detalle">
+                    <span>Este pedido no tiene productos registrados.</span>
+                </h:panelGroup>
+                <div class="lit-ped-fila lit-ped-fila-detalle lit-ped-total">
+                    <span>Total del pedido</span><span></span><span></span>
+                    <h:outputText value="#{pedidoUI.pedidoDetalle.total}">
+                        <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                    </h:outputText>
+                </div>
+            </div>
+
+            <p:commandButton value="Volver a la lista" action="#{pedidoUI.volverALista}"
+                             process="@this" update="@form :msgs" styleClass="lit-boton lit-ped-volver"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>
