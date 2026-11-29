@@ -48,4 +48,19 @@ public class TipoProductoDAO extends AbstractDAO<TipoProducto> {
             em.close();
         }
     }
+
+    public TipoProducto buscarConProveedores(Integer id) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            List<TipoProducto> lista = em.createQuery(
+                            "SELECT t FROM TipoProducto t LEFT JOIN FETCH t.proveedores "
+                                    + "WHERE t.idTipodeProducto = :id",
+                            TipoProducto.class)
+                    .setParameter("id", id)
+                    .getResultList();
+            return lista.isEmpty() ? null : lista.get(0);
+        } finally {
+            em.close();
+        }
+    }
 }

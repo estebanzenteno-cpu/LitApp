@@ -4,6 +4,8 @@ import mx.lilapp.delegate.DelegateTipoProducto;
 import mx.lilapp.entity.TipoProducto;
 import mx.lilapp.exception.NegocioException;
 import java.util.List;
+import mx.lilapp.entity.Proveedor;
+import java.util.stream.Collectors;
 
 public class FacadeTipoProducto {
 
@@ -15,6 +17,7 @@ public class FacadeTipoProducto {
     public static final String MSG_SIN_RESULTADOS = "No se encontraron tipos de producto con ese nombre.";
     public static final String MSG_MODIFICACION_EXITOSA = "Cambios guardados con éxito.";
     public static final String MSG_TIPO_NO_EXISTE = "El tipo de producto ya no existe.";
+    public static final String MSG_ELIMINACION_EXITOSA = "Tipo de producto eliminado con éxito.";
 
     private final DelegateTipoProducto delegateTipoProducto = new DelegateTipoProducto();
 
@@ -73,6 +76,28 @@ public class FacadeTipoProducto {
             throw new NegocioException(MSG_NOMBRE_REPETIDO);
         }
         return limpio;
+    }
+
+    public String eliminar(Integer idTipoProducto) {
+        TipoProducto tipo = delegateTipoProducto.buscarConProveedores(idTipoProducto);
+        if (tipo == null) {
+            throw new NegocioException(MSG_TIPO_NO_EXISTE);
+        }
+        validarSinProveedores(tipo);
+        delegateTipoProducto.eliminar(tipo);
+        return tipo.getNombreProducto();
+    }
+
+    private void validarSinProveedores(TipoProducto tipo) {
+        if (!tipo.getProveedores().isEmpty()) {
+            String nombres = tipo.getProveedores().stream()
+                    .map(Proveedor::getNombreProveedor)
+                    .sorted(String.CASE_INSENSITIVE_ORDER)
+                    .collect(Collectors.joining(", "));
+            throw new NegocioException("No se puede eliminar \"" + tipo.getNombreProducto()
+                    + "\" porque lo ofrecen: " + nombres
+                    + ". Quítalo primero desde Modificar proveedor.");
+        }
     }
 
     public List<TipoProducto> buscar(String nombre) {

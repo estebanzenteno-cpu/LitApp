@@ -1,0 +1,66 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmEliminarTipo" styleClass="lit-consulta">
+
+        <h:panelGroup rendered="#{not empty tipoProductoUI.avisoError}" layout="block"
+                      styleClass="lit-aviso-tipo lit-aviso-tipo-error">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            <h:outputText value="#{tipoProductoUI.avisoError}"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{not empty tipoProductoUI.avisoExito}" layout="block"
+                      styleClass="lit-aviso-tipo lit-aviso-tipo-exito">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <h:outputText value="#{tipoProductoUI.avisoExito}"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{not empty tipoProductoUI.tipos}" layout="block"
+                      styleClass="lit-tabla-proveedores">
+            <div class="lit-fila-proveedor lit-fila-encabezado">
+                <span class="lit-nombre-proveedor">Tipo de producto</span>
+                <span class="lit-conteo">Proveedores</span>
+                <span></span>
+            </div>
+            <ui:repeat value="#{tipoProductoUI.tipos}" var="t">
+                <div class="lit-fila-proveedor">
+                    <h:outputText value="#{t.nombreProducto}" styleClass="lit-nombre-proveedor"/>
+                    <h:outputText value="#{t.proveedores.size()}" styleClass="lit-conteo"/>
+                    <p:commandButton value="Eliminar" action="#{tipoProductoUI.seleccionarParaEliminar(t)}"
+                                     process="@this" update="@form"
+                                     oncomplete="PF('dlgEliminarTipo').show()"
+                                     styleClass="lit-boton lit-boton-ver lit-boton-borrar"/>
+                </div>
+            </ui:repeat>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{empty tipoProductoUI.tipos}" layout="block"
+                      styleClass="lit-mensaje-vacio">
+            <h:outputText value="#{tipoProductoUI.mensajeVacio}"/>
+        </h:panelGroup>
+
+        <p:dialog id="dlgEliminarTipo" widgetVar="dlgEliminarTipo" header="Eliminar tipo de producto"
+                  modal="true" closable="false" resizable="false">
+            <h:panelGroup id="dlgEliminarContenido" layout="block" styleClass="lit-dialogo-eliminar">
+                <p>
+                    ¿Eliminar el tipo de producto
+                    <strong><h:outputText value="#{tipoProductoUI.tipoEliminar.nombreProducto}"/></strong>?
+                </p>
+                <p class="lit-ayuda">Esta acción no se puede deshacer.</p>
+                <div class="lit-dialogo-botones">
+                    <p:commandButton value="Cancelar" action="#{tipoProductoUI.cancelarEliminar}"
+                                     process="@this" update="@form"
+                                     onclick="PF('dlgEliminarTipo').hide()"
+                                     styleClass="lit-boton"/>
+                    <p:commandButton value="Sí, eliminar" action="#{tipoProductoUI.eliminarTipoProducto}"
+                                     process="@this" update="@form :msgs"
+                                     onclick="PF('dlgEliminarTipo').hide()"
+                                     styleClass="lit-boton lit-boton-borrar"/>
+                </div>
+            </h:panelGroup>
+        </p:dialog>
+
+    </h:form>
+</ui:composition>

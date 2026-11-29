@@ -35,6 +35,9 @@ public class TipoProductoBeanUI implements Serializable{
     private int proveedoresEdicion;
     private String errorEdicion;
     private boolean modificacionExitosa;
+    private TipoProducto tipoEliminar;
+    private String avisoError;
+    private String avisoExito;
 
     public void registrarTipoProducto() {
         mensajeError = null;
@@ -158,6 +161,39 @@ public class TipoProductoBeanUI implements Serializable{
         cargarTipos();
     }
 
+    public void seleccionarParaEliminar(TipoProducto tipo) {
+        tipoEliminar = tipo;
+        avisoError = null;
+        avisoExito = null;
+    }
+
+    public void eliminarTipoProducto() {
+        if (tipoEliminar == null) {
+            return;
+        }
+        try {
+            String nombre = ServiceFacadeLocator.getInstanceFacadeTipoProducto()
+                    .eliminar(tipoEliminar.getIdTipodeProducto());
+            avisoExito = FacadeTipoProducto.MSG_ELIMINACION_EXITOSA + " (" + nombre + ")";
+            mostrarMensaje(FacesMessage.SEVERITY_INFO, FacadeTipoProducto.MSG_ELIMINACION_EXITOSA);
+        } catch (NegocioException e) {
+            avisoError = e.getMessage();
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, e.getMessage());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo eliminar el tipo de producto", e);
+            avisoError = "No se pudo eliminar el tipo de producto. Inténtalo de nuevo.";
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, avisoError);
+        }
+        tipoEliminar = null;
+        tipos = consultar(null);
+    }
+
+    public void cancelarEliminar() {
+        tipoEliminar = null;
+        avisoError = null;
+        avisoExito = null;
+    }
+
     public boolean isEnEdicion() { return tipoEdicion != null; }
     public String getNombreEdicion() { return nombreEdicion; }
     public void setNombreEdicion(String nombreEdicion) { this.nombreEdicion = nombreEdicion; }
@@ -168,6 +204,10 @@ public class TipoProductoBeanUI implements Serializable{
     public String getTextoProveedoresEdicion() {
         return proveedoresEdicion + (proveedoresEdicion == 1 ? " proveedor" : " proveedores");
     }
+
+    public TipoProducto getTipoEliminar() { return tipoEliminar; }
+    public String getAvisoError() { return avisoError; }
+    public String getAvisoExito() { return avisoExito; }
 
     public String getNombre() { return nombre; }
     public void setNombre(String nombre) { this.nombre = nombre; }

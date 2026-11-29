@@ -32,6 +32,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String REGISTRAR_TIPO = "registrar-tipo";
     public static final String CONSULTAR_TIPO = "consultar-tipo";
     public static final String MODIFICAR_TIPO = "modificar-tipo";
+    public static final String ELIMINAR_TIPO = "eliminar-tipo";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -67,7 +68,9 @@ public class NavegacionBeanUI implements Serializable {
         //usuarioUI.limpiarRegistro();
         tipoProductoUI.limpiarFormulario();
         tipoProductoUI.cancelarModificacion();
-        if (CONSULTAR_TIPO.equals(destino) || MODIFICAR_TIPO.equals(destino)) {
+        tipoProductoUI.cancelarEliminar();
+        if (CONSULTAR_TIPO.equals(destino) || MODIFICAR_TIPO.equals(destino)
+                || ELIMINAR_TIPO.equals(destino)) {
             tipoProductoUI.cargarTipos();
         }
         if (CONSULTAR_PROVEEDOR.equals(destino) || MODIFICAR_PROVEEDOR.equals(destino)
@@ -139,6 +142,7 @@ public class NavegacionBeanUI implements Serializable {
             case REGISTRAR_TIPO:
             case CONSULTAR_TIPO:
             case MODIFICAR_TIPO:
+            case ELIMINAR_TIPO:
                 return MODULO_TIPOS;
             default:
                 return MENU;
@@ -192,6 +196,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "CONSULTAR TIPOS DE PRODUCTO";
             case MODIFICAR_TIPO:
                 return "MODIFICAR TIPO DE PRODUCTO";
+            case ELIMINAR_TIPO:
+                return "ELIMINAR TIPO DE PRODUCTO";
             default:
                 return "";
         }
