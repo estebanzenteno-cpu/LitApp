@@ -15,6 +15,13 @@
         <h:form id="frmCrearCuenta" styleClass="lit-login">
             <h1>Crear cuenta</h1>
             <p:messages showDetail="false"/>
+            <p:outputLabel for="nombres" value="Nombre(s)"/>
+            <p:inputText id="nombres" value="#{crearCuentaUI.nombres}" maxlength="50" autocomplete="given-name"/>
+            <p:outputLabel for="apellidoPaterno" value="Apellido paterno"/>
+            <p:inputText id="apellidoPaterno" value="#{crearCuentaUI.apellidoPaterno}" maxlength="50"
+                         autocomplete="family-name"/>
+            <p:outputLabel for="apellidoMaterno" value="Apellido materno (opcional)"/>
+            <p:inputText id="apellidoMaterno" value="#{crearCuentaUI.apellidoMaterno}" maxlength="50"/>
             <p:outputLabel for="correo" value="Correo electrónico"/>
             <p:inputText id="correo" type="email" value="#{crearCuentaUI.correo}"
                          maxlength="50" autocomplete="email"/>

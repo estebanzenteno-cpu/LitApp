@@ -19,6 +19,9 @@ public class CrearCuentaBeanUI {
     private String telefono;
     private String contrasena;
     private String confirmacion;
+    private String nombres;
+    private String apellidoPaterno;
+    private String apellidoMaterno;
 
     public String registrar() {
         String claveIngresada = contrasena;
@@ -26,7 +29,8 @@ public class CrearCuentaBeanUI {
         contrasena = null;
         confirmacion = null;
 
-        if (correo == null || correo.isBlank() || telefono == null || telefono.isBlank()
+        if (nombres == null || nombres.isBlank() || apellidoPaterno == null || apellidoPaterno.isBlank()
+                || correo == null || correo.isBlank() || telefono == null || telefono.isBlank()
                 || claveIngresada == null || claveIngresada.isBlank()
                 || confirmacionIngresada == null || confirmacionIngresada.isBlank()) {
             return error("Favor de llenar todos los campos.");
@@ -37,7 +41,8 @@ public class CrearCuentaBeanUI {
 
         char[] clave = claveIngresada.toCharArray();
         try {
-            ServiceFacadeLocator.getInstanceFacadeUsuario().registrarCuentaCliente(correo, telefono, clave);
+            ServiceFacadeLocator.getInstanceFacadeUsuario().registrarCuentaCliente(
+                    nombres, apellidoPaterno, apellidoMaterno, correo, telefono, clave);
         } catch (NegocioException e) {
             return error(e.getMessage());
         } catch (RuntimeException | LinkageError e) {
@@ -59,6 +64,12 @@ public class CrearCuentaBeanUI {
         return null;
     }
 
+    public String getNombres() { return nombres; }
+    public void setNombres(String nombres) { this.nombres = nombres; }
+    public String getApellidoPaterno() { return apellidoPaterno; }
+    public void setApellidoPaterno(String apellidoPaterno) { this.apellidoPaterno = apellidoPaterno; }
+    public String getApellidoMaterno() { return apellidoMaterno; }
+    public void setApellidoMaterno(String apellidoMaterno) { this.apellidoMaterno = apellidoMaterno; }
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
     public String getTelefono() { return telefono; }

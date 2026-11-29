@@ -23,13 +23,13 @@ public class DelegateUsuario {
     private static final Pattern CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern TELEFONO = Pattern.compile("^\\d{10}$");
 
-    public void registrarCuentaCliente(String correo, char[] clave) {
-        registrarCuentaCliente(correo, "0000000000", clave);
-    }
-
-    public void registrarCuentaCliente(String correo, String telefono, char[] clave) {
-        String nombre = correo == null ? "" : correo.strip().toLowerCase(Locale.ROOT);
-        if (!CORREO.matcher(nombre).matches()) {
+    public void registrarCuentaCliente(String nombres, String apellidoPaterno, String apellidoMaterno,
+                                       String correo, String telefono, char[] clave) {
+        String correoLimpio = correo == null ? "" : correo.strip().toLowerCase(Locale.ROOT);
+        if (nombres == null || nombres.isBlank() || apellidoPaterno == null || apellidoPaterno.isBlank()) {
+            throw new NegocioException("Escribe tu nombre y tu apellido paterno.");
+        }
+        if (!CORREO.matcher(correoLimpio).matches()) {
             throw new NegocioException("Escribe un correo válido.");
         }
         if (telefono == null || !TELEFONO.matcher(telefono.strip()).matches()) {
@@ -40,22 +40,32 @@ public class DelegateUsuario {
         }
 
         Usuario usuario = new Usuario();
-        usuario.setNombreUsuario(nombre);
-        usuario.setCorreo(nombre);
+        usuario.setNombreUsuario(correoLimpio);
+        usuario.setCorreo(correoLimpio);
         usuario.setTelefono(telefono.strip());
         usuario.setContrasena(new String(clave));
+
+        validarDuplicados(usuario);
+
+        Cliente cliente = ServiceLocator.getInstanceClienteDAO().findByCorreo(correoLimpio);
+        if (cliente == null) {
+            cliente = new Cliente();
+            cliente.setNombres(nombres.strip());
+            cliente.setApellidoPaterno(apellidoPaterno.strip());
+            if (apellidoMaterno != null && !apellidoMaterno.isBlank()) {
+                cliente.setApellidoMaterno(apellidoMaterno.strip());
+            }
+            cliente.setCorreo(correoLimpio);
+            cliente.setTelefono(telefono.strip());
+            ServiceLocator.getInstanceClienteDAO().save(cliente);
+        }
+
+        usuario.setCliente(cliente);
         registrar(usuario);
     }
 
     public void registrar(Usuario usuario) {
-        UsuarioDAO dao = ServiceLocator.getInstanceUsuarioDAO();
-
-        if (dao.findByNombreUsuario(usuario.getNombreUsuario()) != null) {
-            throw new NegocioException(MSG_USUARIO_DUPLICADO);
-        }
-        if (dao.findByCorreo(usuario.getCorreo()) != null) {
-            throw new NegocioException(MSG_CORREO_DUPLICADO);
-        }
+        validarDuplicados(usuario);
 
         Rol rolCliente = ServiceLocator.getInstanceRolDAO().findByNombre("cliente");
         if (rolCliente == null) {
@@ -63,14 +73,23 @@ public class DelegateUsuario {
         }
 
         usuario.setRol(rolCliente);
-        usuario.setCliente(obtenerCliente(usuario));
         char[] clave = usuario.getContrasena().toCharArray();
         try {
             usuario.setContrasena(Contrasenas.generarHash(clave));
         } finally {
             Arrays.fill(clave, '\0');
         }
-        dao.save(usuario);
+        ServiceLocator.getInstanceUsuarioDAO().save(usuario);
+    }
+
+    private void validarDuplicados(Usuario usuario) {
+        UsuarioDAO dao = ServiceLocator.getInstanceUsuarioDAO();
+        if (dao.findByNombreUsuario(usuario.getNombreUsuario()) != null) {
+            throw new NegocioException(MSG_USUARIO_DUPLICADO);
+        }
+        if (dao.findByCorreo(usuario.getCorreo()) != null) {
+            throw new NegocioException(MSG_CORREO_DUPLICADO);
+        }
     }
 
     public RolAcceso autenticar(String nombre, char[] clave) {
@@ -93,22 +112,7 @@ public class DelegateUsuario {
     }
 
     private Cliente obtenerCliente(Usuario usuario) {
-        Cliente cliente = ServiceLocator.getInstanceClienteDAO().findByCorreo(usuario.getCorreo());
-        if (cliente != null) {
-            return cliente;
-        }
-
-        String[] partes = usuario.getNombreUsuario().trim().split("\\s+");
-        cliente = new Cliente();
-        cliente.setNombres(partes[0]);
-        cliente.setApellidoPaterno(partes.length > 1 ? partes[1] : partes[0]);
-        if (partes.length > 2) {
-            cliente.setApellidoMaterno(partes[2]);
-        }
-        cliente.setCorreo(usuario.getCorreo());
-        cliente.setTelefono(usuario.getTelefono());
-        ServiceLocator.getInstanceClienteDAO().save(cliente);
-        return cliente;
+        return ServiceLocator.getInstanceClienteDAO().findByCorreo(usuario.getCorreo());
     }
 
     /** Registra un usuario nuevo. */

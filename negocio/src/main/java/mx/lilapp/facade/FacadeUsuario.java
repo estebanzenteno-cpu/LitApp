@@ -14,12 +14,9 @@ public class FacadeUsuario {
         delegateUsuario.registrar(usuario);
     }
 
-    public void registrarCuentaCliente(String correo, char[] clave) {
-        delegateUsuario.registrarCuentaCliente(correo, clave);
-    }
-
-    public void registrarCuentaCliente(String correo, String telefono, char[] clave) {
-        delegateUsuario.registrarCuentaCliente(correo, telefono, clave);
+    public void registrarCuentaCliente(String nombres, String apellidoPaterno, String apellidoMaterno,
+                                       String correo, String telefono, char[] clave) {
+        delegateUsuario.registrarCuentaCliente(nombres, apellidoPaterno, apellidoMaterno, correo, telefono, clave);
     }
 
     public RolAcceso autenticar(String nombre, char[] clave) {
