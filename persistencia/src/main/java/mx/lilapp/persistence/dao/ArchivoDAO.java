@@ -48,8 +48,7 @@ public class ArchivoDAO extends AbstractDAO<Archivo> {
             if (existente == null) {
                 throw new IllegalArgumentException("El archivo ya no existe.");
             }
-            // El EntityManager del hilo no se cierra entre peticiones: sin refresh puede traer una copia vieja
-            // y Hibernate no detecta cambios.
+
             em.refresh(existente);
             existente.setNombre(datos.getNombre());
             existente.setDescripcion(datos.getDescripcion());

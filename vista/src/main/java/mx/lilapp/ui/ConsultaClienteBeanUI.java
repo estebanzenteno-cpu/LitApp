@@ -35,6 +35,12 @@ public class ConsultaClienteBeanUI implements Serializable {
     @PostConstruct
     public void init() {
         helper = new ClienteHelper();
+        cargarClientes();
+    }
+
+    /** Consulta de nuevo los clientes en la base; se llama cada vez que se abre la pantalla. */
+    public void cargarClientes() {
+        consultaFallida = false;
         try {
             List<Cliente> registrados = helper.listarClientes();
             if (registrados == null) {

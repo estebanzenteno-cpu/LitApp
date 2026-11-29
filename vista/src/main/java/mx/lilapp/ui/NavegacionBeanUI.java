@@ -38,6 +38,12 @@ public class NavegacionBeanUI implements Serializable {
     private ProveedorBeanUI proveedorUI;
 
     @Inject
+    private ConsultaClienteBeanUI consultaClienteUI;
+
+    @Inject
+    private EliminarClienteBeanUI eliminarClienteUI;
+
+    @Inject
     private ArchivoBeanUI archivoUI;
 
     @Inject
@@ -84,13 +90,15 @@ public class NavegacionBeanUI implements Serializable {
                 || MODIFICAR_ARCHIVO.equals(destino) || ELIMINAR_ARCHIVO.equals(destino);
     }
 
-    /** Abre la consulta de clientes sin modificar el estado de los otros formularios. */
+    /** Abre la consulta de clientes (con la lista actualizada) sin modificar el estado de los otros formularios. */
     public void consultarCliente() {
+        consultaClienteUI.cargarClientes();
         pagina = CONSULTAR_CLIENTE;
     }
 
-    /** Abre la eliminación de clientes sin modificar el estado de los otros formularios. */
+    /** Abre la eliminación de clientes (con la lista actualizada) sin modificar el estado de los otros formularios. */
     public void eliminarCliente() {
+        eliminarClienteUI.cargarClientes();
         pagina = ELIMINAR_CLIENTE;
     }
 

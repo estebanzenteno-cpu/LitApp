@@ -11,6 +11,8 @@ public final class ServiceFacadeLocator {
     private static FacadeRol facadeRol;
     private static FacadeUsuario facadeUsuario;
     private static FacadeArchivo facadeArchivo;
+    private static FacadeProducto facadeProducto;
+    private static FacadeCotizacion facadeCotizacion;
 
     /** Evita que se creen instancias de esta clase. */
     private ServiceFacadeLocator() {
@@ -62,6 +64,22 @@ public final class ServiceFacadeLocator {
             facadeArchivo = new FacadeArchivo();
         }
         return facadeArchivo;
+    }
+
+    /** Devuelve la instancia unica de FacadeProducto. */
+    public static synchronized FacadeProducto getInstanceFacadeProducto() {
+        if (facadeProducto == null) {
+            facadeProducto = new FacadeProducto();
+        }
+        return facadeProducto;
+    }
+
+    /** Devuelve la instancia unica de FacadeCotizacion. */
+    public static synchronized FacadeCotizacion getInstanceFacadeCotizacion() {
+        if (facadeCotizacion == null) {
+            facadeCotizacion = new FacadeCotizacion();
+        }
+        return facadeCotizacion;
     }
 
     /** Libera la conexion a la base de datos usada en la peticion actual. */

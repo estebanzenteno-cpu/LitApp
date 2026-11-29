@@ -41,7 +41,8 @@ public class EliminarClienteBeanUI implements Serializable {
         cargarClientes();
     }
 
-    private void cargarClientes() {
+    /** Consulta de nuevo los clientes en la base; se llama cada vez que se abre la pantalla. */
+    public void cargarClientes() {
         try {
             List<Cliente> encontrados = helper.listarClientes();
             clientes = encontrados == null ? List.of() : encontrados.stream()

@@ -10,6 +10,8 @@ public final class ServiceLocator {
     private static RolDAO rolDAO;
     private static UsuarioDAO usuarioDAO;
     private static ArchivoDAO archivoDAO;
+    private static ProductoDAO productoDAO;
+    private static CotizacionDAO cotizacionDAO;
 
     /** Evita que se creen instancias de esta clase. */
     private ServiceLocator() {
@@ -61,5 +63,21 @@ public final class ServiceLocator {
             archivoDAO = new ArchivoDAO();
         }
         return archivoDAO;
+    }
+
+    /** Devuelve la instancia unica de ProductoDAO. */
+    public static synchronized ProductoDAO getInstanceProductoDAO() {
+        if (productoDAO == null) {
+            productoDAO = new ProductoDAO();
+        }
+        return productoDAO;
+    }
+
+    /** Devuelve la instancia unica de CotizacionDAO. */
+    public static synchronized CotizacionDAO getInstanceCotizacionDAO() {
+        if (cotizacionDAO == null) {
+            cotizacionDAO = new CotizacionDAO();
+        }
+        return cotizacionDAO;
     }
 }
