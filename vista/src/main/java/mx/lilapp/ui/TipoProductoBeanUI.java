@@ -30,6 +30,11 @@ public class TipoProductoBeanUI implements Serializable{
     private String busqueda;
     private List<TipoProducto> tipos = new ArrayList<>();
     private TipoProducto tipoConsulta;
+    private TipoProducto tipoEdicion;
+    private String nombreEdicion;
+    private int proveedoresEdicion;
+    private String errorEdicion;
+    private boolean modificacionExitosa;
 
     public void registrarTipoProducto() {
         mensajeError = null;
@@ -112,6 +117,56 @@ public class TipoProductoBeanUI implements Serializable{
         List<Proveedor> lista = new ArrayList<>(tipoConsulta.getProveedores());
         lista.sort(Comparator.comparing(Proveedor::getNombreProveedor, String.CASE_INSENSITIVE_ORDER));
         return lista;
+    }
+
+    public void seleccionarParaModificar(TipoProducto tipo) {
+        tipoEdicion = tipo;
+        nombreEdicion = tipo.getNombreProducto();
+        proveedoresEdicion = tipo.getProveedores().size();
+        errorEdicion = null;
+        modificacionExitosa = false;
+    }
+
+    public void guardarModificacion() {
+        errorEdicion = null;
+        try {
+            TipoProducto actualizado = ServiceFacadeLocator.getInstanceFacadeTipoProducto()
+                    .modificar(tipoEdicion.getIdTipodeProducto(), nombreEdicion);
+            nombreEdicion = actualizado.getNombreProducto();
+            modificacionExitosa = true;
+            mostrarMensaje(FacesMessage.SEVERITY_INFO, FacadeTipoProducto.MSG_MODIFICACION_EXITOSA);
+        } catch (NegocioException e) {
+            errorEdicion = e.getMessage();
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, e.getMessage());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo modificar el tipo de producto", e);
+            errorEdicion = "No se pudo modificar el tipo de producto. Inténtalo de nuevo.";
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, errorEdicion);
+        }
+    }
+
+    public void cancelarModificacion() {
+        tipoEdicion = null;
+        nombreEdicion = null;
+        proveedoresEdicion = 0;
+        errorEdicion = null;
+        modificacionExitosa = false;
+    }
+
+    public void volverALista() {
+        cancelarModificacion();
+        cargarTipos();
+    }
+
+    public boolean isEnEdicion() { return tipoEdicion != null; }
+    public String getNombreEdicion() { return nombreEdicion; }
+    public void setNombreEdicion(String nombreEdicion) { this.nombreEdicion = nombreEdicion; }
+    public String getErrorEdicion() { return errorEdicion; }
+    public boolean isErrorEdicionNombre() { return errorEdicion != null; }
+    public boolean isModificacionExitosa() { return modificacionExitosa; }
+
+    public String getTextoProveedoresEdicion() {
+        return proveedoresEdicion + (proveedoresEdicion == 1 ? " proveedor" : " proveedores");
     }
 
     public String getNombre() { return nombre; }

@@ -13,6 +13,8 @@ public class FacadeTipoProducto {
     public static final String MSG_REGISTRO_EXITOSO = "Tipo de producto registrado con éxito.";
     public static final String MSG_SIN_TIPOS = "No hay tipos de producto registrados.";
     public static final String MSG_SIN_RESULTADOS = "No se encontraron tipos de producto con ese nombre.";
+    public static final String MSG_MODIFICACION_EXITOSA = "Cambios guardados con éxito.";
+    public static final String MSG_TIPO_NO_EXISTE = "El tipo de producto ya no existe.";
 
     private final DelegateTipoProducto delegateTipoProducto = new DelegateTipoProducto();
 
@@ -42,14 +44,24 @@ public class FacadeTipoProducto {
     }
 
     public TipoProducto registrar(String nombre) {
-        String limpio = validarNombre(nombre);
+        String limpio = validarNombre(nombre, null);
         TipoProducto tipo = new TipoProducto();
         tipo.setNombreProducto(limpio);
         delegateTipoProducto.guardar(tipo);
         return tipo;
     }
 
-    private String validarNombre(String nombre) {
+    public TipoProducto modificar(Integer idTipoProducto, String nombre) {
+        String limpio = validarNombre(nombre, idTipoProducto);
+        TipoProducto tipo = delegateTipoProducto.buscarPorId(idTipoProducto);
+        if (tipo == null) {
+            throw new NegocioException(MSG_TIPO_NO_EXISTE);
+        }
+        tipo.setNombreProducto(limpio);
+        return delegateTipoProducto.actualizar(tipo);
+    }
+
+    private String validarNombre(String nombre, Integer idExcluir) {
         String limpio = nombre == null ? "" : nombre.strip().replaceAll("\\s+", " ");
         if (limpio.isEmpty()) {
             throw new NegocioException(MSG_NOMBRE_OBLIGATORIO);
@@ -57,7 +69,7 @@ public class FacadeTipoProducto {
         if (limpio.length() > 50) {
             throw new NegocioException(MSG_NOMBRE_LARGO);
         }
-        if (delegateTipoProducto.existeNombre(limpio)) {
+        if (delegateTipoProducto.existeNombre(limpio, idExcluir)) {
             throw new NegocioException(MSG_NOMBRE_REPETIDO);
         }
         return limpio;

@@ -31,6 +31,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String MODULO_TIPOS = "modulo-tipos";
     public static final String REGISTRAR_TIPO = "registrar-tipo";
     public static final String CONSULTAR_TIPO = "consultar-tipo";
+    public static final String MODIFICAR_TIPO = "modificar-tipo";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -65,7 +66,8 @@ public class NavegacionBeanUI implements Serializable {
         proveedorUI.cancelarEdicion();
         //usuarioUI.limpiarRegistro();
         tipoProductoUI.limpiarFormulario();
-        if (CONSULTAR_TIPO.equals(destino)) {
+        tipoProductoUI.cancelarModificacion();
+        if (CONSULTAR_TIPO.equals(destino) || MODIFICAR_TIPO.equals(destino)) {
             tipoProductoUI.cargarTipos();
         }
         if (CONSULTAR_PROVEEDOR.equals(destino) || MODIFICAR_PROVEEDOR.equals(destino)
@@ -102,6 +104,8 @@ public class NavegacionBeanUI implements Serializable {
     public void regresar() {
         if (MODIFICAR_PROVEEDOR.equals(pagina) && proveedorUI.getProveedorEdicion() != null) {
             proveedorUI.cancelarEdicion();
+        } else if (MODIFICAR_TIPO.equals(pagina) && tipoProductoUI.isEnEdicion()) {
+            tipoProductoUI.volverALista();
         } else if (MODIFICAR_ARCHIVO.equals(pagina) && modificarArchivoUI.isEnFormulario()) {
             modificarArchivoUI.volverALista();
         } else if (MODIFICAR.equals(pagina) && clienteUI.getClienteSeleccionado() != null) {
@@ -134,6 +138,7 @@ public class NavegacionBeanUI implements Serializable {
                 return MODULO_USUARIOS;
             case REGISTRAR_TIPO:
             case CONSULTAR_TIPO:
+            case MODIFICAR_TIPO:
                 return MODULO_TIPOS;
             default:
                 return MENU;
@@ -185,6 +190,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "REGISTRAR TIPO DE PRODUCTO";
             case CONSULTAR_TIPO:
                 return "CONSULTAR TIPOS DE PRODUCTO";
+            case MODIFICAR_TIPO:
+                return "MODIFICAR TIPO DE PRODUCTO";
             default:
                 return "";
         }

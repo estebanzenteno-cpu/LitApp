@@ -1652,3 +1652,41 @@ body .ui-inputfield.lit-input.lit-input-error {
     font-weight: 700;
     color: var(--lit-texto);
 }
+
+#frmModificarTipo .lit-fila-proveedor {
+    display: grid !important;
+    grid-template-columns: 1.4fr 1fr 8rem;
+    align-items: center;
+    column-gap: 1rem;
+}
+
+#frmModificarTipo .lit-fila-proveedor .lit-nombre-proveedor {
+    display: block;
+}
+
+#frmModificarTipo .lit-conteo {
+    text-align: center;
+    font-weight: 700;
+}
+
+#frmModificarTipo .lit-fila-proveedor .ui-button.lit-boton-ver {
+    width: 100%;
+    min-width: 0;
+}
+
+#frmModificarTipo .lit-fila-encabezado {
+    border-bottom: 2px solid var(--lit-gris-oscuro);
+}
+
+#frmModificarTipo .lit-fila-encabezado span {
+    font-weight: 700;
+    color: var(--lit-texto);
+}
+
+.lit-etiqueta-tipo {
+    display: block;
+    margin-bottom: .5rem;
+    font-size: .85rem;
+    font-weight: 700;
+    color: var(--lit-gris-oscuro);
+}

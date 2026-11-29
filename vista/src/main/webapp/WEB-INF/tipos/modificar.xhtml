@@ -1,0 +1,69 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmModificarTipo" styleClass="lit-consulta">
+
+        <h:panelGroup rendered="#{not tipoProductoUI.enEdicion}" layout="block">
+            <h:panelGroup rendered="#{not empty tipoProductoUI.tipos}" layout="block"
+                          styleClass="lit-tabla-proveedores">
+                <div class="lit-fila-proveedor lit-fila-encabezado">
+                    <span class="lit-nombre-proveedor">Tipo de producto</span>
+                    <span class="lit-conteo">Proveedores</span>
+                    <span></span>
+                </div>
+                <ui:repeat value="#{tipoProductoUI.tipos}" var="t">
+                    <div class="lit-fila-proveedor">
+                        <h:outputText value="#{t.nombreProducto}" styleClass="lit-nombre-proveedor"/>
+                        <h:outputText value="#{t.proveedores.size()}" styleClass="lit-conteo"/>
+                        <p:commandButton value="Modificar" action="#{tipoProductoUI.seleccionarParaModificar(t)}"
+                                         process="@this" update="@form"
+                                         styleClass="lit-boton lit-boton-ver"/>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{empty tipoProductoUI.tipos}" layout="block"
+                          styleClass="lit-mensaje-vacio">
+                <h:outputText value="#{tipoProductoUI.mensajeVacio}"/>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{tipoProductoUI.enEdicion and not tipoProductoUI.modificacionExitosa}"
+                      layout="block" styleClass="lit-form">
+            <label for="frmModificarTipo:nombreEdicion" class="lit-etiqueta-tipo">Modificar tipo de producto</label>
+            <p:inputText id="nombreEdicion" value="#{tipoProductoUI.nombreEdicion}"
+                         placeholder="Nombre del tipo de producto*" maxlength="50"
+                         styleClass="lit-input lit-ancho #{tipoProductoUI.errorEdicionNombre ? 'lit-input-error' : ''}"/>
+            <h:outputText value="Lo ofrecen #{tipoProductoUI.textoProveedoresEdicion}. El cambio se verá en ellos."
+                          styleClass="lit-ayuda" rendered="#{not tipoProductoUI.errorEdicionNombre}"/>
+            <h:outputText value="#{tipoProductoUI.errorEdicion}" styleClass="lit-error-campo"
+                          rendered="#{tipoProductoUI.errorEdicionNombre}"/>
+
+            <div class="lit-acciones">
+                <p:commandButton value="Guardar cambios" action="#{tipoProductoUI.guardarModificacion}"
+                                 process="@form" update="@form :msgs" styleClass="lit-boton"/>
+                <p:commandButton value="Cancelar" action="#{tipoProductoUI.volverALista}"
+                                 process="@this" update="@form" styleClass="lit-boton">
+                    <p:resetInput target="@form"/>
+                </p:commandButton>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{tipoProductoUI.modificacionExitosa}" layout="block"
+                      styleClass="lit-confirmacion">
+            <i class="pi pi-check-circle lit-confirmacion-icono"></i>
+            <h2 class="lit-confirmacion-titulo">Cambios guardados con éxito</h2>
+            <div class="lit-resumen">
+                <strong>Nombre:</strong>
+                <h:outputText value="#{tipoProductoUI.nombreEdicion}"/>
+                <br/>
+                <strong>Proveedores:</strong>
+                <h:outputText value="#{tipoProductoUI.textoProveedoresEdicion}"/>
+            </div>
+            <p:commandButton value="Volver a la lista" action="#{tipoProductoUI.volverALista}"
+                             process="@this" update="@form" styleClass="lit-boton"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>

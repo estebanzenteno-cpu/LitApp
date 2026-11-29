@@ -14,12 +14,18 @@ public class TipoProductoDAO extends AbstractDAO<TipoProducto> {
     }
 
     public boolean existeNombre(String nombre) {
+        return existeNombre(nombre, null);
+    }
+
+    public boolean existeNombre(String nombre, Integer idExcluir) {
         EntityManager em = HibernateUtil.nuevoEntityManager();
         try {
             Long total = em.createQuery(
-                            "SELECT COUNT(t) FROM TipoProducto t WHERE LOWER(t.nombreProducto) = LOWER(:nombre)",
+                            "SELECT COUNT(t) FROM TipoProducto t WHERE LOWER(t.nombreProducto) = LOWER(:nombre) "
+                                    + "AND (:id IS NULL OR t.idTipodeProducto <> :id)",
                             Long.class)
                     .setParameter("nombre", nombre)
+                    .setParameter("id", idExcluir)
                     .getSingleResult();
             return total > 0;
         } finally {
