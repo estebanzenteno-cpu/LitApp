@@ -36,6 +36,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String MODULO_PEDIDOS = "modulo-pedidos";
     public static final String CONSULTAR_PEDIDO = "consultar-pedido";
     public static final String ELIMINAR_PEDIDO = "eliminar-pedido";
+    public static final String MODIFICAR_PEDIDO = "modificar-pedido";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -70,6 +71,9 @@ public class NavegacionBeanUI implements Serializable {
     @Inject
     private PedidoBeanUI pedidoUI;
 
+    @Inject
+    private ModificarPedidoBeanUI modificarPedidoUI;
+
     private String pagina = MENU;
 
     /** Cambia a la pantalla indicada y deja sus formularios limpios. */
@@ -101,9 +105,11 @@ public class NavegacionBeanUI implements Serializable {
             eliminarArchivoUI.cargarArchivos();
         }
         pedidoUI.cancelarEliminar();
+        modificarPedidoUI.cancelarEdicion();
         if (CONSULTAR_PEDIDO.equals(destino) || ELIMINAR_PEDIDO.equals(destino)) {
             pedidoUI.cargarPedidos();
         }
+        if (MODIFICAR_PEDIDO.equals(destino)) modificarPedidoUI.cargarPedidos();
         pagina = destino;
     }
 
@@ -130,6 +136,8 @@ public class NavegacionBeanUI implements Serializable {
             proveedorUI.cancelarEdicion();
         } else if (CONSULTAR_PEDIDO.equals(pagina) && pedidoUI.isEnDetalle()) {
             pedidoUI.volverALista();
+        } else if (MODIFICAR_PEDIDO.equals(pagina) && modificarPedidoUI.isEnEdicion()) {
+            modificarPedidoUI.cancelarEdicion();
         } else if (MODIFICAR_TIPO.equals(pagina) && tipoProductoUI.isEnEdicion()) {
             tipoProductoUI.volverALista();
         } else if (MODIFICAR_ARCHIVO.equals(pagina) && modificarArchivoUI.isEnFormulario()) {
@@ -169,6 +177,7 @@ public class NavegacionBeanUI implements Serializable {
                 return MODULO_TIPOS;
             case CONSULTAR_PEDIDO:
             case ELIMINAR_PEDIDO:
+            case MODIFICAR_PEDIDO:
                 return MODULO_PEDIDOS;
             default:
                 return MENU;
@@ -230,6 +239,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "CONSULTAR PEDIDOS";
             case ELIMINAR_PEDIDO:
                 return "ELIMINAR PEDIDOS";
+            case MODIFICAR_PEDIDO:
+                return "MODIFICAR PEDIDOS";
             default:
                 return "";
         }

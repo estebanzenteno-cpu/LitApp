@@ -2192,3 +2192,169 @@ body .ui-button.lit-boton.lit-ped-volver {
 #frmEliminarPedido .lit-aviso-tipo {
     margin: 0 0 1rem;
 }
+
+/* Modificación de pedidos */
+.lit-ped-titulo-fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 1rem;
+}
+
+.lit-ped-busqueda {
+    width: min(560px, 100%);
+    min-height: 48px;
+    margin: 0 auto 1rem;
+    display: block;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: var(--lit-verde) !important;
+    box-shadow: var(--lit-sombra);
+    box-sizing: border-box;
+}
+
+.lit-ped-fila-modificar {
+    grid-template-columns: .8fr 1.6fr 1fr 9rem;
+}
+
+.lit-ped-formulario {
+    max-width: 900px;
+    margin: 1rem auto;
+    padding: 1.5rem;
+    border-radius: 14px;
+    background: var(--lit-fondo);
+    box-shadow: var(--lit-sombra);
+}
+
+.lit-ped-formulario > .lit-ped-subtitulo {
+    margin: 0 0 1.2rem;
+}
+
+.lit-ped-cliente {
+    margin: -.5rem 0 1.25rem;
+    color: var(--lit-gris-oscuro);
+}
+
+.lit-ped-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.lit-ped-campo {
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+
+.lit-ped-campo > .ui-inputfield,
+.lit-ped-campo > .ui-selectonemenu {
+    width: 100%;
+    min-height: 42px;
+    border: 0 !important;
+    border-radius: 9px !important;
+    background: var(--lit-verde) !important;
+    box-sizing: border-box;
+}
+
+.lit-ped-fila-edicion {
+    grid-template-columns: minmax(0, 2.2fr) minmax(90px, 110px) minmax(130px, .8fr);
+    column-gap: 1rem;
+}
+
+.lit-ped-celda-producto,
+.lit-ped-celda-cantidad {
+    min-width: 0;
+}
+
+.lit-ped-celda-producto .ui-selectonemenu {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.lit-ped-celda-cantidad .ui-inputnumber {
+    display: block;
+    width: 100%;
+    max-width: 110px;
+    box-sizing: border-box;
+}
+
+.lit-ped-celda-cantidad .ui-inputnumber-input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* PrimeFaces puede aplicar un ancho mínimo al input interior. */
+#frmModificarPedido .lit-ped-celda-cantidad,
+#frmModificarPedido .lit-ped-celda-cantidad .ui-inputnumber {
+    width: 100%;
+    min-width: 0;
+    max-width: 110px;
+    box-sizing: border-box;
+}
+
+#frmModificarPedido .lit-ped-celda-cantidad input:not([type="hidden"]) {
+    display: block;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 110px !important;
+    box-sizing: border-box;
+}
+
+.lit-ped-celda-precio {
+    white-space: nowrap;
+    justify-self: start;
+}
+
+.lit-ped-ayuda {
+    color: var(--lit-gris-oscuro);
+    font-size: .9rem;
+}
+
+.lit-ped-total-estimado {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin: 1rem 0;
+    color: var(--lit-texto);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.lit-ped-acciones-edicion {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .75rem;
+    margin-top: 1.25rem;
+}
+
+body #frmModificarPedido .lit-ped-acciones-edicion .ui-button.lit-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 150px;
+    height: 46px;
+    margin: 0;
+    float: none;
+    box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+    .lit-ped-fila-modificar,
+    .lit-ped-fila-edicion {
+        grid-template-columns: 1fr;
+        gap: .5rem;
+        padding: .8rem .25rem;
+    }
+    .lit-ped-form-grid {
+        grid-template-columns: 1fr;
+    }
+    .lit-ped-formulario {
+        padding: 1rem;
+    }
+}

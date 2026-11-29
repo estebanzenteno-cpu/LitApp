@@ -271,6 +271,16 @@
                 </nav>
 
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-pedidos'}">
+                    <p:commandLink action="#{navegacionUI.ir('modificar-pedido')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M22 62l6-18 34-34 12 12-34 34z"/>
+                                <path d="M22 62l18-6" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">MODIFICAR PEDIDOS</span>
+                    </p:commandLink>
                     <p:commandLink action="#{navegacionUI.ir('consultar-pedido')}" process="@this"
                                    update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
                         <span class="tarjeta-icono">
@@ -355,6 +365,10 @@
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'eliminar-pedido'}">
                 <ui:include src="/WEB-INF/pedidos/eliminar.xhtml"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'modificar-pedido'}">
+                <ui:include src="/WEB-INF/pedidos/modificar.xhtml"/>
             </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consultar-pedido'}">
