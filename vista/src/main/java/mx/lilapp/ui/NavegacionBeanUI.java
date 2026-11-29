@@ -35,6 +35,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String ELIMINAR_TIPO = "eliminar-tipo";
     public static final String MODULO_PEDIDOS = "modulo-pedidos";
     public static final String CONSULTAR_PEDIDO = "consultar-pedido";
+    public static final String ELIMINAR_PEDIDO = "eliminar-pedido";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -99,7 +100,8 @@ public class NavegacionBeanUI implements Serializable {
             modificarArchivoUI.cargarArchivos();
             eliminarArchivoUI.cargarArchivos();
         }
-        if (CONSULTAR_PEDIDO.equals(destino)) {
+        pedidoUI.cancelarEliminar();
+        if (CONSULTAR_PEDIDO.equals(destino) || ELIMINAR_PEDIDO.equals(destino)) {
             pedidoUI.cargarPedidos();
         }
         pagina = destino;
@@ -166,6 +168,7 @@ public class NavegacionBeanUI implements Serializable {
             case ELIMINAR_TIPO:
                 return MODULO_TIPOS;
             case CONSULTAR_PEDIDO:
+            case ELIMINAR_PEDIDO:
                 return MODULO_PEDIDOS;
             default:
                 return MENU;
@@ -225,6 +228,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "PEDIDOS";
             case CONSULTAR_PEDIDO:
                 return "CONSULTAR PEDIDOS";
+            case ELIMINAR_PEDIDO:
+                return "ELIMINAR PEDIDOS";
             default:
                 return "";
         }

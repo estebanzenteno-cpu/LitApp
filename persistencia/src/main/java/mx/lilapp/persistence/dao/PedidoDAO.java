@@ -44,4 +44,24 @@ public class PedidoDAO extends AbstractDAO<Pedido> {
             em.close();
         }
     }
+
+    public void cambiarEstatus(Integer idPedido, EstatusPedido estatus) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            em.getTransaction().begin();
+            Pedido pedido = em.find(Pedido.class, idPedido);
+            if (pedido == null) {
+                throw new IllegalArgumentException("El pedido ya no existe.");
+            }
+            pedido.setEstatus(estatus);
+            em.getTransaction().commit();
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 }

@@ -10,6 +10,7 @@ import mx.lilapp.entity.Pedido;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadePedido;
 import mx.lilapp.integration.ServiceFacadeLocator;
+import mx.lilapp.seguridad.RolAcceso;
 
 import java.io.Serializable;
 import java.time.format.DateTimeFormatter;
@@ -28,6 +29,9 @@ public class PedidoBeanUI implements Serializable {
     private List<Pedido> pedidos = new ArrayList<>();
     private String errorConsulta;
     private Pedido pedidoDetalle;
+    private Pedido pedidoEliminar;
+    private String avisoError;
+    private String avisoExito;
 
     /** Vuelve a leer los pedidos de la base de datos. */
     public void cargarPedidos() {
@@ -100,10 +104,54 @@ public class PedidoBeanUI implements Serializable {
         }
     }
 
+    public void seleccionarParaEliminar(Pedido pedido) {
+        pedidoEliminar = pedido;
+        avisoError = null;
+        avisoExito = null;
+    }
+
+    /** Elimina (cancela) el pedido confirmado y recarga la lista. */
+    public void eliminarPedido() {
+        if (pedidoEliminar == null) {
+            return;
+        }
+        try {
+            ServiceFacadeLocator.getInstanceFacadePedido()
+                    .eliminarPedido(pedidoEliminar.getIdPedido(), esGerente());
+            avisoExito = FacadePedido.MSG_ELIMINACION_EXITOSA;
+            mostrarMensaje(FacesMessage.SEVERITY_INFO, avisoExito);
+        } catch (NegocioException e) {
+            avisoError = e.getMessage();
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, avisoError);
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo eliminar el pedido", e);
+            avisoError = FacadePedido.MSG_ERROR_ELIMINAR;
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, avisoError);
+        }
+        pedidoEliminar = null;
+        cargarPedidos();
+    }
+
+    /** Cierra la confirmación y limpia los avisos. */
+    public void cancelarEliminar() {
+        pedidoEliminar = null;
+        avisoError = null;
+        avisoExito = null;
+    }
+
+    private boolean esGerente() {
+        return FacesContext.getCurrentInstance().getExternalContext().getSessionMap()
+                .get(LoginBeanUI.ROL_SESION) == RolAcceso.GERENTE;
+    }
+
     private void mostrarMensaje(FacesMessage.Severity tipo, String mensaje) {
         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(tipo, mensaje, null));
     }
 
+
+    public Pedido getPedidoEliminar() { return pedidoEliminar; }
+    public String getAvisoError() { return avisoError; }
+    public String getAvisoExito() { return avisoExito; }
     public List<Pedido> getPedidos() { return pedidos; }
     public String getErrorConsulta() { return errorConsulta; }
     public boolean isErrorCarga() { return errorConsulta != null; }

@@ -1,0 +1,88 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmEliminarPedido" styleClass="lit-ped">
+
+        <h:panelGroup rendered="#{not empty pedidoUI.avisoError}" layout="block"
+                      styleClass="lit-aviso-tipo lit-aviso-tipo-error">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            <h:outputText value="#{pedidoUI.avisoError}"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{not empty pedidoUI.avisoExito}" layout="block"
+                      styleClass="lit-aviso-tipo lit-aviso-tipo-exito">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <h:outputText value="#{pedidoUI.avisoExito}"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{pedidoUI.errorCarga}" layout="block" styleClass="lit-ped-error">
+            <h:outputText value="#{pedidoUI.errorConsulta}"/>
+            <p:commandButton value="Reintentar" action="#{pedidoUI.cargarPedidos}"
+                             process="@this" update="@form :msgs" styleClass="lit-boton lit-ped-boton"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{not pedidoUI.errorCarga}" layout="block">
+            <div class="lit-ped-encabezado">
+                <span class="lit-ped-subtitulo">Pedidos registrados</span>
+                <h:outputText value="#{pedidoUI.resumen}" styleClass="lit-ped-contador"/>
+            </div>
+
+            <h:panelGroup rendered="#{not empty pedidoUI.pedidos}" layout="block" styleClass="lit-ped-tabla">
+                <div class="lit-ped-fila lit-ped-fila-eliminar lit-ped-titulos">
+                    <span>Folio</span><span>Cliente</span><span>Fecha</span><span>Total</span>
+                    <span>Estatus</span><span></span>
+                </div>
+                <ui:repeat value="#{pedidoUI.pedidos}" var="ped">
+                    <div class="lit-ped-fila lit-ped-fila-eliminar">
+                        <span class="lit-ped-folio">#{pedidoUI.folio(ped)}</span>
+                        <span>#{pedidoUI.nombreCliente(ped)}</span>
+                        <span>#{pedidoUI.fecha(ped)}</span>
+                        <span>
+                            <h:outputText value="#{ped.total}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText>
+                        </span>
+                        <span>
+                            <h:outputText value="#{pedidoUI.textoEstatus(ped.estatus)}"
+                                          styleClass="lit-ped-estatus lit-ped-#{ped.estatus}"/>
+                        </span>
+                        <p:commandButton value="Eliminar" action="#{pedidoUI.seleccionarParaEliminar(ped)}"
+                                         process="@this" update="@form"
+                                         oncomplete="PF('dlgEliminarPedido').show()"
+                                         styleClass="lit-boton lit-ped-boton lit-boton-borrar"/>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{empty pedidoUI.pedidos}" layout="block" styleClass="lit-ped-vacio">
+                <strong><h:outputText value="#{pedidoUI.mensajeVacio}"/></strong>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <p:dialog id="dlgEliminarPedido" widgetVar="dlgEliminarPedido" header="Confirmar eliminación"
+                  modal="true" closable="false" resizable="false">
+            <h:panelGroup layout="block" styleClass="lit-dialogo-eliminar">
+                <p><strong>¿Eliminar este pedido?</strong></p>
+                <p>
+                    Folio: <strong>#{pedidoUI.folio(pedidoUI.pedidoEliminar)}</strong><br/>
+                    Cliente: <strong>#{pedidoUI.nombreCliente(pedidoUI.pedidoEliminar)}</strong>
+                </p>
+                <p class="lit-ayuda">El pedido se marcará como cancelado y dejará de aparecer en la lista.</p>
+                <div class="lit-dialogo-botones">
+                    <p:commandButton value="Cancelar" action="#{pedidoUI.cancelarEliminar}"
+                                     process="@this" update="@form"
+                                     onclick="PF('dlgEliminarPedido').hide()"
+                                     styleClass="lit-boton"/>
+                    <p:commandButton value="Sí, eliminar" action="#{pedidoUI.eliminarPedido}"
+                                     process="@this" update="@form :msgs"
+                                     onclick="PF('dlgEliminarPedido').hide()"
+                                     styleClass="lit-boton lit-boton-borrar"/>
+                </div>
+            </h:panelGroup>
+        </p:dialog>
+
+    </h:form>
+</ui:composition>

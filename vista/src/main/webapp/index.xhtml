@@ -281,6 +281,17 @@
                         </span>
                         <span class="tarjeta-texto">CONSULTAR PEDIDOS</span>
                     </p:commandLink>
+                    <p:commandLink action="#{navegacionUI.ir('eliminar-pedido')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta"
+                                   rendered="#{loginUI.gerente}">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <path d="M30 22h40l-4 50H34z"/>
+                                <path d="M24 16h52M42 10h16" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">ELIMINAR PEDIDOS</span>
+                    </p:commandLink>
                 </nav>
 
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-tipos'}">
@@ -341,6 +352,10 @@
                 </nav>
 
             </h:form>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'eliminar-pedido'}">
+                <ui:include src="/WEB-INF/pedidos/eliminar.xhtml"/>
+            </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consultar-pedido'}">
                 <ui:include src="/WEB-INF/pedidos/consulta.xhtml"/>

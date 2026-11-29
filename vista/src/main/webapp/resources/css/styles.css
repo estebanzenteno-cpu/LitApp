@@ -2185,3 +2185,10 @@ body .ui-button.lit-boton.lit-ped-volver {
     display: inline-block;
 }
 
+.lit-ped-fila.lit-ped-fila-eliminar {
+    grid-template-columns: .8fr 1.6fr .9fr .9fr 1.3fr 8rem;
+}
+
+#frmEliminarPedido .lit-aviso-tipo {
+    margin: 0 0 1rem;
+}
