@@ -9,6 +9,11 @@ import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadeTipoProducto;
 import mx.lilapp.integration.ServiceFacadeLocator;
 
+import mx.lilapp.entity.Proveedor;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import java.io.Serializable;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -22,6 +27,9 @@ public class TipoProductoBeanUI implements Serializable{
     private String mensajeError;
     private boolean registroExitoso;
     private String nombreRegistrado;
+    private String busqueda;
+    private List<TipoProducto> tipos = new ArrayList<>();
+    private TipoProducto tipoConsulta;
 
     public void registrarTipoProducto() {
         mensajeError = null;
@@ -50,6 +58,60 @@ public class TipoProductoBeanUI implements Serializable{
 
     private void mostrarMensaje(FacesMessage.Severity tipo, String mensaje) {
         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(tipo, mensaje, null));
+    }
+
+    public void cargarTipos() {
+        busqueda = null;
+        tipoConsulta = null;
+        tipos = consultar(null);
+    }
+
+    /** Busca los tipos cuyo nombre contiene el texto escrito. */
+    public void buscarTipos() {
+        tipoConsulta = null;
+        tipos = consultar(busqueda);
+    }
+
+    /** Quita el filtro y vuelve a mostrar todos los tipos. */
+    public void limpiarBusqueda() {
+        cargarTipos();
+    }
+
+    /** Selecciona un tipo para ver sus proveedores en el diálogo. */
+    public void verTipo(TipoProducto tipo) {
+        tipoConsulta = tipo;
+    }
+
+    private List<TipoProducto> consultar(String texto) {
+        try {
+            return ServiceFacadeLocator.getInstanceFacadeTipoProducto().buscar(texto);
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudieron consultar los tipos de producto", e);
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, "No se pudieron consultar los tipos de producto.");
+            return new ArrayList<>();
+        }
+    }
+
+    public String getBusqueda() { return busqueda; }
+    public void setBusqueda(String busqueda) { this.busqueda = busqueda; }
+    public List<TipoProducto> getTipos() { return tipos; }
+    public TipoProducto getTipoConsulta() { return tipoConsulta; }
+
+    public boolean isBusquedaActiva() {
+        return busqueda != null && !busqueda.isBlank();
+    }
+
+    public String getMensajeVacio() {
+        return isBusquedaActiva() ? FacadeTipoProducto.MSG_SIN_RESULTADOS : FacadeTipoProducto.MSG_SIN_TIPOS;
+    }
+
+    public List<Proveedor> getProveedoresConsulta() {
+        if (tipoConsulta == null) {
+            return new ArrayList<>();
+        }
+        List<Proveedor> lista = new ArrayList<>(tipoConsulta.getProveedores());
+        lista.sort(Comparator.comparing(Proveedor::getNombreProveedor, String.CASE_INSENSITIVE_ORDER));
+        return lista;
     }
 
     public String getNombre() { return nombre; }

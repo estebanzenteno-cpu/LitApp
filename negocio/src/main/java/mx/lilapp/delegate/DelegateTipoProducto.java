@@ -35,4 +35,8 @@ public class DelegateTipoProducto {
     public boolean existeNombre(String nombre) {
         return ServiceLocator.getInstanceTipoProductoDAO().existeNombre(nombre);
     }
+
+    public List<TipoProducto> buscarPorNombre(String nombre) {
+        return ServiceLocator.getInstanceTipoProductoDAO().buscarPorNombre(nombre);
+    }
 }

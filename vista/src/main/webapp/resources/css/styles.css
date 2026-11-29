@@ -1622,3 +1622,33 @@ body .ui-inputfield.lit-input.lit-input-error {
     font-weight: 700;
     color: var(--lit-rojo);
 }
+
+#frmConsultaTipo .lit-fila-proveedor {
+    display: grid !important;
+    grid-template-columns: 1.4fr 1fr 8rem;
+    align-items: center;
+    column-gap: 1rem;
+}
+
+#frmConsultaTipo .lit-fila-proveedor .lit-nombre-proveedor {
+    display: block;
+}
+
+#frmConsultaTipo .lit-conteo {
+    text-align: center;
+    font-weight: 700;
+}
+
+#frmConsultaTipo .lit-fila-proveedor .ui-button.lit-boton-ver {
+    width: 100%;
+    min-width: 0;
+}
+
+#frmConsultaTipo .lit-fila-encabezado {
+    border-bottom: 2px solid var(--lit-gris-oscuro);
+}
+
+#frmConsultaTipo .lit-fila-encabezado span {
+    font-weight: 700;
+    color: var(--lit-texto);
+}

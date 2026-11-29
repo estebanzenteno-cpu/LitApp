@@ -3,7 +3,6 @@ package mx.lilapp.facade;
 import mx.lilapp.delegate.DelegateTipoProducto;
 import mx.lilapp.entity.TipoProducto;
 import mx.lilapp.exception.NegocioException;
-
 import java.util.List;
 
 public class FacadeTipoProducto {
@@ -12,6 +11,8 @@ public class FacadeTipoProducto {
     public static final String MSG_NOMBRE_REPETIDO = "Ya existe un tipo de producto con ese nombre.";
     public static final String MSG_NOMBRE_LARGO = "El nombre no puede tener más de 50 caracteres.";
     public static final String MSG_REGISTRO_EXITOSO = "Tipo de producto registrado con éxito.";
+    public static final String MSG_SIN_TIPOS = "No hay tipos de producto registrados.";
+    public static final String MSG_SIN_RESULTADOS = "No se encontraron tipos de producto con ese nombre.";
 
     private final DelegateTipoProducto delegateTipoProducto = new DelegateTipoProducto();
 
@@ -60,5 +61,9 @@ public class FacadeTipoProducto {
             throw new NegocioException(MSG_NOMBRE_REPETIDO);
         }
         return limpio;
+    }
+
+    public List<TipoProducto> buscar(String nombre) {
+        return delegateTipoProducto.buscarPorNombre(nombre);
     }
 }

@@ -281,6 +281,16 @@
                         </span>
                         <span class="tarjeta-texto">REGISTRAR TIPO</span>
                     </p:commandLink>
+                    <p:commandLink action="#{navegacionUI.ir('consultar-tipo')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                        <span class="tarjeta-icono">
+                            <svg viewBox="0 0 100 80" aria-hidden="true">
+                                <circle cx="42" cy="36" r="22" class="contorno"/>
+                                <path d="M58 52l22 20" class="contorno"/>
+                            </svg>
+                        </span>
+                        <span class="tarjeta-texto">CONSULTAR TIPOS</span>
+                    </p:commandLink>
                 </nav>
 
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-usuarios'}">
@@ -298,6 +308,10 @@
                 </nav>
 
             </h:form>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consultar-tipo'}">
+                <ui:include src="/WEB-INF/tipos/consultar.xhtml"/>
+            </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'registrar-tipo'}">
                 <ui:include src="/WEB-INF/tipos/registrar.xhtml"/>

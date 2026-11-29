@@ -1,0 +1,66 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmConsultaTipo" styleClass="lit-consulta">
+
+        <div class="lit-busqueda-proveedor">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <p:inputText id="busquedaTipo" value="#{tipoProductoUI.busqueda}"
+                         placeholder="Buscar tipo de producto" styleClass="lit-input"/>
+            <p:commandButton value="Buscar" action="#{tipoProductoUI.buscarTipos}"
+                             process="@this busquedaTipo" update="@form :msgs"
+                             styleClass="lit-boton"/>
+            <p:commandButton value="Limpiar" action="#{tipoProductoUI.limpiarBusqueda}"
+                             process="@this" update="@form :msgs"
+                             styleClass="lit-boton lit-boton-limpiar">
+                <p:resetInput target="busquedaTipo"/>
+            </p:commandButton>
+        </div>
+
+        <h:panelGroup rendered="#{not empty tipoProductoUI.tipos}" layout="block"
+                      styleClass="lit-tabla-proveedores">
+            <div class="lit-fila-proveedor lit-fila-encabezado">
+                <span class="lit-nombre-proveedor">Tipo de producto</span>
+                <span class="lit-conteo">Proveedores</span>
+                <span class="lit-col-boton"></span>
+            </div>
+            <ui:repeat value="#{tipoProductoUI.tipos}" var="t">
+                <div class="lit-fila-proveedor">
+                    <h:outputText value="#{t.nombreProducto}" styleClass="lit-nombre-proveedor"/>
+                    <h:outputText value="#{t.proveedores.size()}" styleClass="lit-conteo"/>
+                    <p:commandButton value="VER" action="#{tipoProductoUI.verTipo(t)}"
+                                     process="@this" update=":frmConsultaTipo:dlgTipoContenido"
+                                     oncomplete="PF('dlgTipo').show()"
+                                     styleClass="lit-boton lit-boton-ver"/>
+                </div>
+            </ui:repeat>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{empty tipoProductoUI.tipos}" layout="block"
+                      styleClass="lit-mensaje-vacio">
+            <h:outputText value="#{tipoProductoUI.mensajeVacio}"/>
+        </h:panelGroup>
+
+        <p:dialog id="dlgTipo" widgetVar="dlgTipo" header="Tipo de producto"
+                  modal="true" closable="true" resizable="false">
+            <h:panelGroup id="dlgTipoContenido" layout="block">
+                <h:panelGroup rendered="#{not empty tipoProductoUI.tipoConsulta}">
+                    <p>
+                        <strong>Nombre:</strong>
+                        <h:outputText value="#{tipoProductoUI.tipoConsulta.nombreProducto}"/>
+                    </p>
+                    <p><strong>Proveedores que lo ofrecen:</strong></p>
+                    <ui:repeat value="#{tipoProductoUI.proveedoresConsulta}" var="prov">
+                        <h:outputText value="#{prov.nombreProveedor}"/>
+                        <br/>
+                    </ui:repeat>
+                    <h:outputText value="Ningún proveedor ofrece este tipo todavía."
+                                  rendered="#{empty tipoProductoUI.proveedoresConsulta}"/>
+                </h:panelGroup>
+            </h:panelGroup>
+        </p:dialog>
+
+    </h:form>
+</ui:composition>
