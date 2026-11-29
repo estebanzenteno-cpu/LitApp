@@ -7,6 +7,7 @@ import mx.lilapp.integration.ServiceFacadeLocator;
 import mx.lilapp.seguridad.RolAcceso;
 import mx.lilapp.ui.LoginBeanUI;
 import jakarta.faces.context.FacesContext;
+import java.time.LocalDate;
 
 import java.io.IOException;
 import java.io.Serializable;
@@ -45,6 +46,10 @@ public class ArchivoHelper implements Serializable {
     /** Devuelve los archivos registrados, del mas reciente al mas antiguo. */
     public List<Archivo> listarArchivos() {
         return ServiceFacadeLocator.getInstanceFacadeArchivo().consultarArchivos();
+    }
+
+    public List<Archivo> buscarArchivos(String nombre, Integer idCliente, LocalDate inicio, LocalDate fin) {
+        return ServiceFacadeLocator.getInstanceFacadeArchivo().buscarArchivos(nombre, idCliente, inicio, fin);
     }
 
     /** Valida los datos capturados; devuelve la lista de errores (vacia si es correcto). */

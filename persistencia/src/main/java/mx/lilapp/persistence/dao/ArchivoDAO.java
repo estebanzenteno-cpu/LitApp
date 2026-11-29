@@ -6,6 +6,8 @@ import mx.lilapp.entity.Estatus;
 import mx.lilapp.persistence.persistence.AbstractDAO;
 import mx.lilapp.persistence.persistence.HibernateUtil;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -76,6 +78,29 @@ public class ArchivoDAO extends AbstractDAO<Archivo> {
                             Archivo.class)
                     .setParameter("estatus", Estatus.activo)
                     .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+    public List<Archivo> buscarConFiltros(String nombre, Integer idCliente,
+                                          LocalDateTime desde, LocalDateTime hasta) {
+        StringBuilder jpql = new StringBuilder(
+                "SELECT a FROM Archivo a JOIN FETCH a.cliente c WHERE a.estatus = :estatus");
+        if (nombre != null) jpql.append(" AND LOWER(a.nombre) LIKE :nombre");
+        if (idCliente != null) jpql.append(" AND c.idCliente = :idCliente");
+        if (desde != null) jpql.append(" AND a.fecha >= :desde");
+        if (hasta != null) jpql.append(" AND a.fecha < :hasta");
+        jpql.append(" ORDER BY a.fecha DESC, a.idArchivo DESC");
+
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            TypedQuery<Archivo> consulta = em.createQuery(jpql.toString(), Archivo.class)
+                    .setParameter("estatus", Estatus.activo);
+            if (nombre != null) consulta.setParameter("nombre", "%" + nombre.toLowerCase() + "%");
+            if (idCliente != null) consulta.setParameter("idCliente", idCliente);
+            if (desde != null) consulta.setParameter("desde", desde);
+            if (hasta != null) consulta.setParameter("hasta", hasta);
+            return consulta.getResultList();
         } finally {
             em.close();
         }

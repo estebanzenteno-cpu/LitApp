@@ -7,6 +7,7 @@ import mx.lilapp.entity.Cliente;
 import mx.lilapp.entity.EstatusCliente;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.seguridad.RolAcceso;
+import java.time.LocalDate;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ public class FacadeArchivo {
     public static final String MSG_ELIMINAR_SOLO_GERENTE = "Solo el gerente puede eliminar archivos.";
     public static final String MSG_MOD_SOLO_GERENTE = "Solo el gerente puede modificar o reemplazar archivos.";
     public static final String MSG_SUBIR_SIN_PERMISO = "Solo el personal de la empresa puede subir archivos.";
+    public static final String MSG_FECHAS = "La fecha inicial no puede ser mayor que la fecha final.";
 
     private static final int MAX_NOMBRE = 100;
     private static final int MAX_DESCRIPCION = 255;
@@ -61,6 +63,16 @@ public class FacadeArchivo {
     /** Busca un archivo por su id para cargarlo en el formulario de modificacion. */
     public Archivo consultarArchivo(Integer idArchivo) {
         return delegateArchivo.buscarPorId(idArchivo);
+    }
+
+    public List<Archivo> buscarArchivos(String nombre, Integer idCliente, LocalDate inicio, LocalDate fin) {
+        if (inicio != null && fin != null && inicio.isAfter(fin)) {
+            throw new NegocioException(MSG_FECHAS);
+        }
+        String texto = vacio(nombre) ? null : nombre.trim();
+        LocalDateTime desde = inicio == null ? null : inicio.atStartOfDay();
+        LocalDateTime hasta = fin == null ? null : fin.plusDays(1).atStartOfDay();
+        return delegateArchivo.buscar(texto, idCliente, desde, hasta);
     }
 
     /**

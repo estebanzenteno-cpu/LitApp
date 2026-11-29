@@ -1,28 +1,73 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
                 xmlns:ui="jakarta.faces.facelets">
 
-    <h:panelGroup id="listaArchivos" layout="block" styleClass="lit-consulta-archivos">
-
-        <div class="lit-archivos-encabezado">
-            <span>Nombre</span>
-            <span>Cliente</span>
-            <span>Fecha</span>
+    <h:form id="frmConsultaArchivo">
+        <div class="lit-filtros-archivos">
+            <div class="lit-filtro">
+                <label for="frmConsultaArchivo:filtroNombre">Nombre</label>
+                <p:inputText id="filtroNombre" value="#{consultaArchivoUI.filtroNombre}"
+                             placeholder="Buscar por nombre..." maxlength="100" styleClass="lit-input"/>
+            </div>
+            <div class="lit-filtro">
+                <label>Cliente</label>
+                <p:selectOneMenu value="#{consultaArchivoUI.filtroCliente}" styleClass="lit-select"
+                                 panelStyleClass="lit-select-panel">
+                    <f:selectItem itemLabel="Todos los clientes" itemValue="#{null}" noSelectionOption="true"/>
+                    <f:selectItems value="#{consultaArchivoUI.opcionesCliente}"/>
+                </p:selectOneMenu>
+            </div>
+            <div class="lit-filtro lit-filtro-fecha">
+                <label>Fecha inicio</label>
+                <p:datePicker value="#{consultaArchivoUI.fechaInicio}" pattern="dd/MM/yyyy"
+                              placeholder="dd/mm/aaaa" showIcon="false"
+                              styleClass="#{empty consultaArchivoUI.errorFechas ? '' : 'lit-error'}"/>
+            </div>
+            <div class="lit-filtro lit-filtro-fecha">
+                <label>Fecha fin</label>
+                <p:datePicker value="#{consultaArchivoUI.fechaFin}" pattern="dd/MM/yyyy"
+                              placeholder="dd/mm/aaaa" showIcon="false"
+                              styleClass="#{empty consultaArchivoUI.errorFechas ? '' : 'lit-error'}"/>
+            </div>
         </div>
 
-        <h:panelGroup layout="block" rendered="#{not empty consultaArchivoUI.archivos}">
-            <ui:repeat value="#{consultaArchivoUI.archivos}" var="a">
-                <div class="lit-archivos-fila">
-                    <h:outputText value="#{a.nombre}" styleClass="lit-celda"/>
-                    <h:outputText value="#{consultaArchivoUI.nombreCliente(a)}" styleClass="lit-celda"/>
-                    <h:outputText value="#{consultaArchivoUI.fecha(a)}" styleClass="lit-celda"/>
-                </div>
-            </ui:repeat>
-        </h:panelGroup>
+        <h:outputText value="⚠ #{consultaArchivoUI.errorFechas}" styleClass="lit-error-fechas"
+                      rendered="#{not empty consultaArchivoUI.errorFechas}"/>
 
-        <h:panelGroup layout="block" styleClass="lit-archivos-vacio"
-                      rendered="#{empty consultaArchivoUI.archivos}">
-            <h:outputText value="#{consultaArchivoUI.mensajeVacio}"/>
+        <div class="lit-filtros-botones">
+            <p:commandButton value="Limpiar filtros" action="#{consultaArchivoUI.limpiarFiltros}"
+                             process="@this" update="@form" styleClass="lit-boton"/>
+            <p:commandButton value="Buscar" action="#{consultaArchivoUI.buscar}"
+                             process="@form" update="@form" styleClass="lit-boton"/>
+        </div>
+
+        <h:panelGroup id="listaArchivos" layout="block" styleClass="lit-consulta-archivos">
+
+            <h:outputText value="#{consultaArchivoUI.resumenBusqueda}" styleClass="lit-resumen-busqueda"
+                          rendered="#{consultaArchivoUI.busquedaActiva and not empty consultaArchivoUI.archivos}"/>
+
+            <div class="lit-archivos-encabezado">
+                <span>Nombre</span>
+                <span>Cliente</span>
+                <span>Fecha</span>
+            </div>
+
+            <h:panelGroup layout="block" rendered="#{not empty consultaArchivoUI.archivos}">
+                <ui:repeat value="#{consultaArchivoUI.archivos}" var="a">
+                    <div class="lit-archivos-fila">
+                        <h:outputText value="#{a.nombre}" styleClass="lit-celda"/>
+                        <h:outputText value="#{consultaArchivoUI.nombreCliente(a)}" styleClass="lit-celda"/>
+                        <h:outputText value="#{consultaArchivoUI.fecha(a)}" styleClass="lit-celda"/>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" styleClass="lit-archivos-vacio"
+                          rendered="#{empty consultaArchivoUI.archivos}">
+                <h:outputText value="#{consultaArchivoUI.mensajeVacio}"/>
+            </h:panelGroup>
         </h:panelGroup>
-    </h:panelGroup>
+    </h:form>
 </ui:composition>

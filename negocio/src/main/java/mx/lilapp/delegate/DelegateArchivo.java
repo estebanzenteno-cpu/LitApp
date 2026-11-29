@@ -4,6 +4,7 @@ import mx.lilapp.entity.Archivo;
 import mx.lilapp.entity.Usuario;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.persistence.integration.ServiceLocator;
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -46,5 +47,9 @@ public class DelegateArchivo {
     /** Devuelve los archivos registrados, del mas reciente al mas antiguo. */
     public List<Archivo> listar() {
         return ServiceLocator.getInstanceArchivoDAO().listarArchivos();
+    }
+
+    public List<Archivo> buscar(String nombre, Integer idCliente, LocalDateTime desde, LocalDateTime hasta) {
+        return ServiceLocator.getInstanceArchivoDAO().buscarConFiltros(nombre, idCliente, desde, hasta);
     }
 }
