@@ -123,6 +123,14 @@ public class DelegateUsuario {
         };
     }
 
+    public List<Usuario> listarPersonal() {
+        return ServiceLocator.getInstanceUsuarioDAO().findPersonal();
+    }
+
+    public List<Usuario> buscarPersonal(String texto) {
+        return ServiceLocator.getInstanceUsuarioDAO().findPersonalByTexto(texto);
+    }
+
     private Cliente obtenerCliente(Usuario usuario) {
         return ServiceLocator.getInstanceClienteDAO().findByCorreo(usuario.getCorreo());
     }

@@ -32,6 +32,9 @@ public class UsuarioBeanUI implements Serializable {
     private Map<String, String> errores = new HashMap<>();
     private boolean registroExitoso;
     private Usuario usuarioRegistrado;
+    private List<Usuario> usuarios = new ArrayList<>();
+    private String busqueda;
+
 
     /** Valida el formulario y registra la cuenta del empleado o gerente. */
     public void registrarUsuario() {
@@ -76,6 +79,48 @@ public class UsuarioBeanUI implements Serializable {
         registroExitoso = false;
         usuarioRegistrado = null;
         roles = null;
+    }
+
+    public void cargarUsuarios() {
+        busqueda = null;
+        usuarios = consultar(null);
+    }
+
+    public void buscarUsuarios() {
+        usuarios = consultar(busqueda);
+        if (usuarios.isEmpty() && isBusquedaActiva()) {
+            mostrarMensaje(FacesMessage.SEVERITY_WARN, FacadeUsuario.MSG_SIN_RESULTADOS);
+        }
+    }
+
+    public void limpiarBusqueda() {
+        cargarUsuarios();
+    }
+
+    private List<Usuario> consultar(String texto) {
+        if (!esGerente()) {
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, FacadeUsuario.MSG_SOLO_GERENTE);
+            return new ArrayList<>();
+        }
+        try {
+            return ServiceFacadeLocator.getInstanceFacadeUsuario().buscarUsuarios(texto);
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudieron consultar los usuarios", e);
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, FacadeUsuario.MSG_ERROR_CONSULTA);
+            return new ArrayList<>();
+        }
+    }
+
+    public boolean isBusquedaActiva() {
+        return busqueda != null && !busqueda.isBlank();
+    }
+
+    public String getMensajeVacio() {
+        return isBusquedaActiva() ? FacadeUsuario.MSG_SIN_RESULTADOS : FacadeUsuario.MSG_SIN_USUARIOS;
+    }
+
+    public String textoEstatus(Usuario usuario) {
+        return usuario == null || usuario.getEstatus() == null ? "" : etiquetaEstatus(usuario.getEstatus().name());
     }
 
     /** Copia los datos del formulario en un usuario nuevo para no alterar lo que se ve en pantalla. */
@@ -144,4 +189,7 @@ public class UsuarioBeanUI implements Serializable {
     public Map<String, String> getErrores() { return errores; }
     public boolean isRegistroExitoso() { return registroExitoso; }
     public Usuario getUsuarioRegistrado() { return usuarioRegistrado; }
+    public List<Usuario> getUsuarios() { return usuarios; }
+    public String getBusqueda() { return busqueda; }
+    public void setBusqueda(String busqueda) { this.busqueda = busqueda; }
 }

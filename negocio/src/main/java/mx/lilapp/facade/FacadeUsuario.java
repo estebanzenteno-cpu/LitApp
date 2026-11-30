@@ -39,6 +39,9 @@ public class FacadeUsuario {
     public static final String MSG_CONTRASENA_CORTA = "La contraseña debe tener al menos 12 caracteres.";
     public static final String MSG_SOLO_GERENTE = "Solo el gerente puede registrar usuarios.";
     public static final String MSG_ERROR_REGISTRO = "No se pudo registrar el usuario. Inténtalo de nuevo.";
+    public static final String MSG_SIN_USUARIOS = "No hay usuarios registrados.";
+    public static final String MSG_SIN_RESULTADOS = "No se encontraron usuarios con ese nombre o correo.";
+    public static final String MSG_ERROR_CONSULTA = "No se pudieron consultar los usuarios. Inténtalo de nuevo.";
 
     private static final Pattern CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern TELEFONO = Pattern.compile("^\\d{10}$");
@@ -135,6 +138,18 @@ public class FacadeUsuario {
         } finally {
             Arrays.fill(clave, '\0');
         }
+    }
+
+    public List<Usuario> listarPersonal() {
+        return delegateUsuario.listarPersonal();
+    }
+
+    /** Busca por nombre de usuario o correo; si el texto viene vacío devuelve todo el personal. */
+    public List<Usuario> buscarUsuarios(String texto) {
+        if (texto == null || texto.isBlank()) {
+            return listarPersonal();
+        }
+        return delegateUsuario.buscarPersonal(texto);
     }
 
     /** Roles que el gerente puede asignar desde el registro de usuarios. */
