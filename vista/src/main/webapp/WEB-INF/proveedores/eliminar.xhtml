@@ -1,4 +1,64 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
-                xmlns:ui="jakarta.faces.facelets">
-    <p>Pantalla pendiente: falta subir este archivo al repositorio.</p>
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmEliminarProveedor" styleClass="lit-consulta">
+
+        <div class="lit-busqueda-proveedor">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <p:inputText id="busquedaEliminar" value="#{proveedorUI.busquedaProveedor}"
+                         placeholder="Buscar proveedor a eliminar" styleClass="lit-input"/>
+            <p:commandButton value="Buscar" action="#{proveedorUI.buscarProveedores}"
+                             process="@this busquedaEliminar" update="@form :msgs"
+                             styleClass="lit-boton"/>
+            <p:commandButton value="Limpiar" action="#{proveedorUI.limpiarBusqueda}"
+                             process="@this" update="@form :msgs"
+                             styleClass="lit-boton lit-boton-limpiar">
+                <p:resetInput target="busquedaEliminar"/>
+            </p:commandButton>
+        </div>
+
+        <h:panelGroup rendered="#{not empty proveedorUI.proveedores}" layout="block"
+                      styleClass="lit-tabla-proveedores">
+            <ui:repeat value="#{proveedorUI.proveedores}" var="p">
+                <div class="lit-fila-proveedor">
+                    <h:outputText value="#{p.nombreProveedor}" styleClass="lit-nombre-proveedor"/>
+                    <p:commandButton value="Eliminar" action="#{proveedorUI.seleccionarParaEliminar(p)}"
+                                     process="@this" update=":frmEliminarProveedor:dlgEliminarContenido"
+                                     oncomplete="PF('dlgEliminarProveedor').show()"
+                                     styleClass="lit-boton lit-boton-ver lit-boton-borrar"/>
+                </div>
+            </ui:repeat>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{empty proveedorUI.proveedores}" layout="block"
+                      styleClass="lit-mensaje-vacio">
+            <h:outputText value="#{empty proveedorUI.busquedaProveedor
+                          ? 'No hay proveedores registrados.'
+                          : 'No se encontraron proveedores.'}"/>
+        </h:panelGroup>
+
+        <p:dialog id="dlgEliminarProveedor" widgetVar="dlgEliminarProveedor" header="Eliminar proveedor"
+                  modal="true" closable="false" resizable="false">
+            <h:panelGroup id="dlgEliminarContenido" layout="block" styleClass="lit-dialogo-eliminar">
+                <p>
+                    ¿Eliminar al proveedor
+                    <strong><h:outputText value="#{proveedorUI.proveedorEliminar.nombreProveedor}"/></strong>?
+                </p>
+                <p class="lit-ayuda">Esta acción no se puede deshacer.</p>
+                <div class="lit-dialogo-botones">
+                    <p:commandButton value="Cancelar" action="#{proveedorUI.cancelarEliminar}"
+                                     process="@this" update="@form"
+                                     onclick="PF('dlgEliminarProveedor').hide()"
+                                     styleClass="lit-boton"/>
+                    <p:commandButton value="Sí, eliminar" action="#{proveedorUI.eliminarProveedor}"
+                                     process="@this" update="@form :msgs"
+                                     onclick="PF('dlgEliminarProveedor').hide()"
+                                     styleClass="lit-boton lit-boton-borrar"/>
+                </div>
+            </h:panelGroup>
+        </p:dialog>
+
+    </h:form>
 </ui:composition>
