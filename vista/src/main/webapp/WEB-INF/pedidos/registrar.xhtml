@@ -1,0 +1,43 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
+    <h:form id="frmRegistrarPedido" styleClass="lit-ped-registro">
+        <h:panelGroup rendered="#{not pedidoUI.registroExitoso}" layout="block" styleClass="lit-ped-registro-form">
+            <h2>Nuevo pedido</h2>
+            <p:selectOneMenu id="cliente" value="#{pedidoUI.clienteRegistro}" ariaLabel="Cliente"
+                             styleClass="lit-select #{pedidoUI.errorClienteRegistro ? 'lit-ped-invalido' : ''}"
+                             panelStyleClass="lit-select-panel">
+                <f:selectItem itemLabel="Cliente*" itemValue="#{null}" noSelectionOption="true"/>
+                <f:selectItems value="#{pedidoUI.clientesActivos}" var="c" itemValue="#{c.idCliente}"
+                               itemLabel="#{pedidoUI.nombreClienteRegistro(c)}"/>
+            </p:selectOneMenu>
+            <p:inputText id="tipoTrabajo" value="#{pedidoUI.tipoTrabajoRegistro}" maxlength="50" aria-label="Tipo de trabajo"
+                         placeholder="Tipo de trabajo*" styleClass="lit-input #{pedidoUI.errorTipoRegistro ? 'lit-ped-invalido' : ''}"/>
+            <p:inputText value="Fecha de registro: automática al guardar" disabled="true" styleClass="lit-input lit-ped-fecha"/>
+            <h:panelGroup rendered="#{not empty pedidoUI.avisoRegistro}" layout="block"
+                          styleClass="#{pedidoUI.errorGuardadoRegistro ? 'lit-ped-registro-error' : 'lit-ped-validacion'}" role="alert">
+                <h:outputText value="#{pedidoUI.avisoRegistro}"/>
+            </h:panelGroup>
+            <div class="lit-ped-registro-acciones">
+                <p:commandButton value="#{pedidoUI.errorGuardadoRegistro ? 'Reintentar' : 'Guardar pedido'}"
+                                 action="#{pedidoUI.registrarPedido}" process="@form" update="@form" styleClass="lit-boton"/>
+                <p:commandButton value="Limpiar formulario" action="#{pedidoUI.prepararRegistro}"
+                                 process="@this" update="@form" styleClass="lit-boton">
+                    <p:resetInput target="@form"/>
+                </p:commandButton>
+            </div>
+        </h:panelGroup>
+        <h:panelGroup rendered="#{pedidoUI.registroExitoso}" layout="block" styleClass="lit-ped-registro-exito" role="status">
+            <div class="lit-ped-check" aria-hidden="true">&#10003;</div>
+            <h2>Pedido registrado con éxito</h2>
+            <div class="lit-ped-registro-resumen">
+                <div><strong>Pedido:</strong> <h:outputText value="#{pedidoUI.folio(pedidoUI.pedidoRegistrado)}"/></div>
+                <div><strong>Cliente:</strong> <h:outputText value="#{pedidoUI.nombreCliente(pedidoUI.pedidoRegistrado)}"/></div>
+                <div><strong>Fecha:</strong> <h:outputText value="#{pedidoUI.fecha(pedidoUI.pedidoRegistrado)}"/></div>
+                <div><strong>Tipo:</strong> <h:outputText value="#{pedidoUI.pedidoRegistrado.tipoTrabajo}"/></div>
+            </div>
+            <p:commandButton value="Registrar otro pedido" action="#{pedidoUI.prepararRegistro}"
+                             process="@this" update="@form" styleClass="lit-boton"/>
+        </h:panelGroup>
+    </h:form>
+</ui:composition>

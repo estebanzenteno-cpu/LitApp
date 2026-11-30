@@ -2358,3 +2358,23 @@ body #frmModificarPedido .lit-ped-acciones-edicion .ui-button.lit-boton {
         padding: 1rem;
     }
 }
+
+/* Registro de pedidos */
+.lit-ped-registro { width: 100%; max-width: 480px; margin: 0 auto; }
+.lit-ped-registro-form { display: flex; flex-direction: column; gap: 12px; }
+.lit-ped-registro-form h2 { margin: 0 0 2px; font-size: .85rem; font-weight: 600; }
+body .lit-ped-registro .ui-inputfield.lit-input { height: 42px; }
+body .lit-ped-registro .ui-selectonemenu.lit-select { height: 42px; }
+body .lit-ped-registro .ui-inputfield.lit-ped-fecha { opacity: .7; }
+body .lit-ped-registro .lit-ped-invalido { outline: 2px solid #a32135; outline-offset: -2px; }
+.lit-ped-validacion { color: #a32135; font-size: .85rem; font-weight: 700; }
+.lit-ped-registro-error { background: #f9dede; color: #971d2c; border-radius: 8px; padding: 14px; font-size: .9rem; }
+.lit-ped-registro-acciones { display: flex; gap: 16px; margin-top: 58px; }
+body .lit-ped-registro .lit-ped-registro-acciones .ui-button.lit-boton { width: 50%; margin: 0; font-size: .85rem; font-weight: 400; }
+.lit-ped-registro-exito { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.lit-ped-registro-exito h2 { margin: 0; font-size: 1.15rem; }
+.lit-ped-check { display: grid; place-items: center; width: 70px; height: 70px; border-radius: 50%; background: var(--lit-verde); font-size: 2.4rem; color: #111; }
+.lit-ped-registro-resumen { width: 100%; box-sizing: border-box; text-align: left; padding: 16px 20px; background: var(--lit-verde); border-radius: 9px; box-shadow: var(--lit-sombra); }
+.lit-ped-registro-resumen div { display: grid; grid-template-columns: 90px 1fr; padding: 3px 0; }
+body .lit-ped-registro-exito .ui-button.lit-boton { width: 100%; margin: 8px 0 0; font-size: .85rem; font-weight: 400; }
+@media (max-width: 480px) { .lit-ped-registro-acciones { gap: 8px; } }

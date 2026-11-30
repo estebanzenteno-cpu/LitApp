@@ -23,6 +23,21 @@ public class FacadePedido {
 
     private final DelegatePedido delegatePedido = new DelegatePedido();
 
+    public Pedido registrarPedido(Integer idCliente, String tipoTrabajo, boolean usuarioInterno) {
+        if (!usuarioInterno) throw new NegocioException("No tienes permiso para registrar pedidos.");
+        if (idCliente == null) throw new NegocioException("Selecciona un cliente.");
+        String tipo = tipoTrabajo == null ? "" : tipoTrabajo.strip();
+        if (tipo.isEmpty() || tipo.length() > 50) throw new NegocioException("Escribe un tipo de trabajo de hasta 50 caracteres.");
+        mx.lilapp.entity.Cliente cliente = new mx.lilapp.delegate.DelegateCliente().buscarPorId(idCliente);
+        if (cliente == null || cliente.getEstatus() != mx.lilapp.entity.EstatusCliente.activo)
+            throw new NegocioException("Selecciona un cliente activo.");
+        Pedido pedido = new Pedido();
+        pedido.setCliente(cliente);
+        pedido.setTipoTrabajo(tipo);
+        delegatePedido.guardar(pedido);
+        return pedido;
+    }
+
     public List<Pedido> listarPedidos() {
         return delegatePedido.listarVigentes();
     }

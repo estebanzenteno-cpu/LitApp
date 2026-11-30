@@ -9,6 +9,10 @@ import java.util.List;
 
 public class DelegatePedido {
 
+    public void guardar(Pedido pedido) {
+        ServiceLocator.getInstancePedidoDAO().save(pedido);
+    }
+
     public List<Pedido> listarVigentes() {
         return ServiceLocator.getInstancePedidoDAO().listarVigentes();
     }

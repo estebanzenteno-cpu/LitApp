@@ -26,6 +26,75 @@ public class PedidoBeanUI implements Serializable {
     private static final Logger LOGGER = Logger.getLogger(PedidoBeanUI.class.getName());
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+    private Integer clienteRegistro;
+    private String tipoTrabajoRegistro;
+    private List<Cliente> clientesActivos = new ArrayList<>();
+    private String avisoRegistro;
+    private boolean registroExitoso;
+    private boolean errorClienteRegistro;
+    private boolean errorTipoRegistro;
+    private boolean errorGuardadoRegistro;
+    private Pedido pedidoRegistrado;
+
+    public void prepararRegistro() {
+        clienteRegistro = null;
+        tipoTrabajoRegistro = null;
+        avisoRegistro = null;
+        registroExitoso = false;
+        errorClienteRegistro = false;
+        errorTipoRegistro = false;
+        errorGuardadoRegistro = false;
+        pedidoRegistrado = null;
+        try {
+            clientesActivos = ServiceFacadeLocator.getInstanceFacadeCliente().listar().stream()
+                    .filter(c -> c.getEstatus() == mx.lilapp.entity.EstatusCliente.activo).toList();
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudieron cargar los clientes", e);
+            clientesActivos = new ArrayList<>();
+            avisoRegistro = "No se pudo cargar la lista de clientes.";
+        }
+    }
+
+    public void registrarPedido() {
+        avisoRegistro = null;
+        registroExitoso = false;
+        errorGuardadoRegistro = false;
+        errorClienteRegistro = clienteRegistro == null;
+        errorTipoRegistro = tipoTrabajoRegistro == null || tipoTrabajoRegistro.isBlank();
+        if (errorClienteRegistro || errorTipoRegistro) {
+            avisoRegistro = "Selecciona un cliente registrado y el tipo de trabajo.";
+            return;
+        }
+        try {
+            Object rol = FacesContext.getCurrentInstance().getExternalContext().getSessionMap().get(LoginBeanUI.ROL_SESION);
+            Pedido pedido = ServiceFacadeLocator.getInstanceFacadePedido().registrarPedido(clienteRegistro, tipoTrabajoRegistro,
+                    rol instanceof RolAcceso && ((RolAcceso) rol).esInterno());
+            pedidoRegistrado = pedido;
+            registroExitoso = true;
+        } catch (NegocioException e) {
+            avisoRegistro = e.getMessage();
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo registrar el pedido", e);
+            errorGuardadoRegistro = true;
+            avisoRegistro = "No se pudo guardar el pedido. Tus selecciones se conservaron. Vuelve a intentarlo.";
+        }
+    }
+
+    public boolean isErrorClienteRegistro() { return errorClienteRegistro; }
+    public boolean isErrorTipoRegistro() { return errorTipoRegistro; }
+    public boolean isErrorGuardadoRegistro() { return errorGuardadoRegistro; }
+    public Pedido getPedidoRegistrado() { return pedidoRegistrado; }
+    public Integer getClienteRegistro() { return clienteRegistro; }
+    public void setClienteRegistro(Integer clienteRegistro) { this.clienteRegistro = clienteRegistro; }
+    public String getTipoTrabajoRegistro() { return tipoTrabajoRegistro; }
+    public void setTipoTrabajoRegistro(String tipoTrabajoRegistro) { this.tipoTrabajoRegistro = tipoTrabajoRegistro; }
+    public List<Cliente> getClientesActivos() { return clientesActivos; }
+    public String getAvisoRegistro() { return avisoRegistro; }
+    public boolean isRegistroExitoso() { return registroExitoso; }
+    public String nombreClienteRegistro(Cliente c) {
+        return c.getNombres() + " " + c.getApellidoPaterno() + (c.getApellidoMaterno() == null ? "" : " " + c.getApellidoMaterno());
+    }
+
     private List<Pedido> pedidos = new ArrayList<>();
     private String errorConsulta;
     private Pedido pedidoDetalle;
