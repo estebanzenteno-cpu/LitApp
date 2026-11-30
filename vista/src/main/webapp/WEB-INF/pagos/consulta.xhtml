@@ -50,7 +50,7 @@
 
         <!-- Pagos del pedido (solo lectura) -->
         <h:panelGroup rendered="#{consultaPagosUI.enConsulta}" layout="block">
-            <p class="lit-pag-ruta">#{pedidoUI.folio(consultaPagosUI.resumen.pedido)} · Consulta de pagos</p>
+            <p class="lit-pag-ruta">#{pedidoUI.folio(consultaPagosUI.pedido)} · Consulta de pagos</p>
 
             <div class="lit-cot-contenido">
                 <section class="lit-cot-tarjeta lit-pag-pagos">
@@ -60,7 +60,7 @@
                         <span>Fecha</span><span>Monto</span><span>Método</span><span>Tipo</span>
                         <span>Registró</span><span>Estado</span>
                     </div>
-                    <ui:repeat value="#{consultaPagosUI.resumen.pagos}" var="pago">
+                    <ui:repeat value="#{consultaPagosUI.pagos}" var="pago">
                         <div class="lit-pag-fila #{pago.estatus eq 'cancelado' ? 'lit-pag-cancelado' : ''}">
                             <span class="lit-pag-dato">#{consultaPagosUI.fecha(pago)}</span>
                             <span class="lit-pag-dato"><strong><h:outputText value="#{pago.monto}">
@@ -85,7 +85,7 @@
                 </section>
 
                 <ui:include src="/WEB-INF/pagos/resumen.xhtml">
-                    <ui:param name="resumen" value="#{consultaPagosUI.resumen}"/>
+                    <ui:param name="datos" value="#{consultaPagosUI}"/>
                     <ui:param name="registro" value="#{false}"/>
                 </ui:include>
             </div>

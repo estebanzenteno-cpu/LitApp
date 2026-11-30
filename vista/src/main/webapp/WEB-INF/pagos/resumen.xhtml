@@ -3,35 +3,35 @@
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets">
 
-    <!-- Resumen del pedido; parametros: resumen (ResumenPagos) y registro (true en el formulario de pago) -->
+    <!-- Resumen del pedido; parametros: datos (el bean con pedido, totales y anticipo) y registro (true en el formulario de pago) -->
     <section class="lit-cot-tarjeta lit-cot-resumen">
         <h2>Resumen del pedido</h2>
 
         <div class="lit-cot-linea"><span>Pedido</span>
-            <strong>#{pedidoUI.folio(resumen.pedido)}</strong></div>
+            <strong>#{pedidoUI.folio(datos.pedido)}</strong></div>
         <div class="lit-cot-linea"><span>Cliente</span>
-            <strong>#{pedidoUI.nombreCliente(resumen.pedido)}</strong></div>
+            <strong>#{pedidoUI.nombreCliente(datos.pedido)}</strong></div>
         <h:panelGroup layout="block" styleClass="lit-cot-linea" rendered="#{registro}">
             <span>Estado</span>
-            <strong><h:outputText value="#{pedidoUI.textoEstatus(resumen.pedido.estatus)}"
-                                  styleClass="lit-ped-estatus lit-ped-#{resumen.pedido.estatus}"/></strong>
+            <strong><h:outputText value="#{pedidoUI.textoEstatus(datos.pedido.estatus)}"
+                                  styleClass="lit-ped-estatus lit-ped-#{datos.pedido.estatus}"/></strong>
         </h:panelGroup>
         <div class="lit-cot-linea"><span>Total del pedido</span>
-            <strong><h:outputText value="#{resumen.pedido.total}">
+            <strong><h:outputText value="#{datos.pedido.total}">
                 <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
             </h:outputText></strong></div>
         <h:panelGroup layout="block" styleClass="lit-cot-linea" rendered="#{registro}">
             <span>Anticipo mínimo</span>
-            <strong><h:outputText value="#{resumen.anticipoMinimo}">
+            <strong><h:outputText value="#{datos.anticipoMinimo}">
                 <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
             </h:outputText></strong>
         </h:panelGroup>
         <div class="lit-cot-linea"><span>Total pagado</span>
-            <strong><h:outputText value="#{resumen.totalPagado}">
+            <strong><h:outputText value="#{datos.totalPagado}">
                 <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
             </h:outputText></strong></div>
         <div class="lit-cot-linea lit-cot-total"><span>Saldo pendiente</span>
-            <strong><h:outputText value="#{resumen.saldoPendiente}">
+            <strong><h:outputText value="#{datos.saldoPendiente}">
                 <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
             </h:outputText></strong></div>
         <h:panelGroup layout="block" styleClass="lit-pag-nota" rendered="#{not registro}">

@@ -49,7 +49,7 @@
 
         <!-- Formulario de pago -->
         <h:panelGroup rendered="#{pagoUI.enFormulario}" layout="block">
-            <p class="lit-pag-ruta">#{pedidoUI.folio(pagoUI.resumen.pedido)} · Registro de pagos</p>
+            <p class="lit-pag-ruta">#{pedidoUI.folio(pagoUI.pedido)} · Registro de pagos</p>
 
             <div class="lit-cot-contenido">
                 <section class="lit-cot-tarjeta lit-cot-formulario">
@@ -107,7 +107,7 @@
                 </section>
 
                 <ui:include src="/WEB-INF/pagos/resumen.xhtml">
-                    <ui:param name="resumen" value="#{pagoUI.resumen}"/>
+                    <ui:param name="datos" value="#{pagoUI}"/>
                     <ui:param name="registro" value="#{true}"/>
                 </ui:include>
             </div>

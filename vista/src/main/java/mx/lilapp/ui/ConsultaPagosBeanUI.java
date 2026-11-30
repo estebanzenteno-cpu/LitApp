@@ -5,12 +5,12 @@ import jakarta.inject.Named;
 import mx.lilapp.entity.EstatusPago;
 import mx.lilapp.entity.Pago;
 import mx.lilapp.entity.Pedido;
-import mx.lilapp.entity.ResumenPagos;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadePago;
 import mx.lilapp.helper.PagoHelper;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,12 +26,13 @@ public class ConsultaPagosBeanUI implements Serializable {
 
     private final PagoHelper helper = new PagoHelper();
     private List<Pedido> pedidos = new ArrayList<>();
-    private ResumenPagos resumen;
+    private Pedido pedido;
+    private List<Pago> pagos = new ArrayList<>();
     private String mensajeError;
 
     /** Carga la lista de pedidos para elegir uno y deja cerrada la consulta anterior. */
     public void cargarPedidos() {
-        resumen = null;
+        pedido = null;
         mensajeError = null;
         try {
             pedidos = helper.listarPedidos();
@@ -46,12 +47,14 @@ public class ConsultaPagosBeanUI implements Serializable {
     public void cargarPagos(Integer idPedido) {
         mensajeError = null;
         try {
-            resumen = helper.consultarPagos(idPedido);
+            pedido = helper.consultarPedido(idPedido);
+            pagos = helper.listarPagos(idPedido);
         } catch (NegocioException e) {
             cargarPedidos();
             mensajeError = e.getMessage();
         } catch (RuntimeException e) {
             LOGGER.log(Level.SEVERE, "No se pudieron consultar los pagos del pedido", e);
+            pedido = null;
             mensajeError = "No se pudieron consultar los pagos. Inténtalo de nuevo.";
         }
     }
@@ -62,16 +65,28 @@ public class ConsultaPagosBeanUI implements Serializable {
     }
 
     public boolean isEnConsulta() {
-        return resumen != null;
+        return pedido != null;
     }
 
     /** Indica si el pedido consultado no tiene ningun pago (ni siquiera cancelados). */
     public boolean isSinPagos() {
-        return resumen != null && resumen.getPagos().isEmpty();
+        return pedido != null && pagos.isEmpty();
     }
 
     public String getMensajeSinPagos() {
         return FacadePago.MSG_SIN_PAGOS;
+    }
+
+    public BigDecimal getTotalPagado() {
+        return helper.calcularTotalPagado(pagos);
+    }
+
+    public BigDecimal getSaldoPendiente() {
+        return helper.calcularSaldoPendiente(pedido, pagos);
+    }
+
+    public BigDecimal getAnticipoMinimo() {
+        return helper.calcularAnticipoMinimo(pedido);
     }
 
     public String fecha(Pago pago) {
@@ -89,6 +104,7 @@ public class ConsultaPagosBeanUI implements Serializable {
     }
 
     public List<Pedido> getPedidos() { return pedidos; }
-    public ResumenPagos getResumen() { return resumen; }
+    public Pedido getPedido() { return pedido; }
+    public List<Pago> getPagos() { return pagos; }
     public String getMensajeError() { return mensajeError; }
 }

@@ -7,7 +7,6 @@ import mx.lilapp.entity.EstatusPedido;
 import mx.lilapp.entity.MetodoPago;
 import mx.lilapp.entity.Pago;
 import mx.lilapp.entity.Pedido;
-import mx.lilapp.entity.ResumenPagos;
 import mx.lilapp.entity.TipoPago;
 import mx.lilapp.exception.NegocioException;
 
@@ -38,52 +37,59 @@ public class FacadePago {
         return String.format(Locale.US, "$%,.2f", monto);
     }
 
-    /** Devuelve el pedido con sus pagos, el total pagado (sin cancelados), el saldo pendiente y el anticipo minimo. */
-    public ResumenPagos consultarPagos(Integer idPedido) {
+    /** Devuelve el pedido con su cliente; lanza NegocioException si ya no existe. */
+    public Pedido consultarPedido(Integer idPedido) {
         Pedido pedido = idPedido == null ? null : delegatePedido.buscarConDetalles(idPedido);
         if (pedido == null) {
             throw new NegocioException(MSG_PEDIDO_NO_EXISTE);
         }
-        List<Pago> pagos = delegatePago.listarPorPedido(idPedido);
-        BigDecimal totalPagado = calcularTotalPagado(pagos);
-        ResumenPagos resumen = new ResumenPagos();
-        resumen.setPedido(pedido);
-        resumen.setPagos(pagos);
-        resumen.setTotalPagado(totalPagado);
-        resumen.setSaldoPendiente(pedido.getTotal().subtract(totalPagado).max(BigDecimal.ZERO));
-        resumen.setAnticipoMinimo(pedido.getTotal().multiply(PORCENTAJE_ANTICIPO).setScale(2, RoundingMode.HALF_UP));
-        return resumen;
+        return pedido;
+    }
+
+    /** Devuelve los pagos del pedido, vigentes y cancelados, del mas antiguo al mas reciente. */
+    public List<Pago> listarPagos(Integer idPedido) {
+        return delegatePago.listarPorPedido(idPedido);
+    }
+
+    /** Suma los pagos vigentes; los cancelados no cuentan. */
+    public BigDecimal calcularTotalPagado(List<Pago> pagos) {
+        return pagos.stream().filter(this::esVigente).map(Pago::getMonto).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    /** Total del pedido menos lo pagado; nunca es negativo. */
+    public BigDecimal calcularSaldoPendiente(Pedido pedido, List<Pago> pagos) {
+        return pedido.getTotal().subtract(calcularTotalPagado(pagos)).max(BigDecimal.ZERO);
+    }
+
+    /** Anticipo minimo que debe cubrir el primer pago del pedido. */
+    public BigDecimal calcularAnticipoMinimo(Pedido pedido) {
+        return pedido.getTotal().multiply(PORCENTAJE_ANTICIPO).setScale(2, RoundingMode.HALF_UP);
     }
 
     /** Valida el formulario y las reglas del pedido; devuelve los errores por campo (vacio si todo es correcto). */
     public Map<String, String> validarCampos(Integer idPedido, String monto, MetodoPago metodoPago, TipoPago tipoPago) {
-        return validar(consultarPagos(idPedido), monto, metodoPago, tipoPago);
+        return validar(consultarPedido(idPedido), listarPagos(idPedido), monto, metodoPago, tipoPago);
     }
 
     /** Registra un pago vigente del pedido a nombre del usuario; si es el anticipo, el pedido pasa a en proceso. */
     public Pago registrarPago(Integer idPedido, String monto, MetodoPago metodoPago, TipoPago tipoPago,
                               String nombreUsuario) {
-        ResumenPagos resumen = consultarPagos(idPedido);
-        if (!validar(resumen, monto, metodoPago, tipoPago).isEmpty()) {
+        Pedido pedido = consultarPedido(idPedido);
+        if (!validar(pedido, listarPagos(idPedido), monto, metodoPago, tipoPago).isEmpty()) {
             throw new NegocioException(MSG_REVISAR_CAMPOS);
         }
         Pago pago = new Pago();
-        pago.setPedido(resumen.getPedido());
+        pago.setPedido(pedido);
         pago.setMonto(convertirMonto(monto));
         pago.setMetodoPago(metodoPago);
         pago.setTipo(tipoPago);
         pago.setFecha(LocalDateTime.now());
         pago.setEstatus(EstatusPago.activo);
         delegatePago.guardar(pago, nombreUsuario);
-        if (tipoPago == TipoPago.anticipo && resumen.getPedido().getEstatus() == EstatusPedido.pendiente_anticipo) {
+        if (tipoPago == TipoPago.anticipo && pedido.getEstatus() == EstatusPedido.pendiente_anticipo) {
             delegatePedido.cambiarEstatus(idPedido, EstatusPedido.en_proceso);
         }
         return pago;
-    }
-
-    /** Suma los pagos vigentes; los cancelados no cuentan. */
-    private BigDecimal calcularTotalPagado(List<Pago> pagos) {
-        return pagos.stream().filter(this::esVigente).map(Pago::getMonto).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     private boolean esVigente(Pago pago) {
@@ -91,10 +97,11 @@ public class FacadePago {
     }
 
     /** Junta los errores de formato del formulario y los de las reglas del pedido. */
-    private Map<String, String> validar(ResumenPagos resumen, String monto, MetodoPago metodoPago, TipoPago tipoPago) {
+    private Map<String, String> validar(Pedido pedido, List<Pago> pagos, String monto, MetodoPago metodoPago,
+                                        TipoPago tipoPago) {
         Map<String, String> errores = validarFormato(monto, metodoPago, tipoPago);
         if (errores.isEmpty()) {
-            errores = validarReglas(resumen, convertirMonto(monto), tipoPago);
+            errores = validarReglas(pedido, pagos, convertirMonto(monto), tipoPago);
         }
         return errores;
     }
@@ -124,24 +131,24 @@ public class FacadePago {
     }
 
     /** Aplica las reglas del pedido: no cancelado ni liquidado, no exceder el saldo y primer pago como anticipo. */
-    private Map<String, String> validarReglas(ResumenPagos resumen, BigDecimal monto, TipoPago tipoPago) {
-        if (resumen.getPedido().getEstatus() == EstatusPedido.cancelado) {
+    private Map<String, String> validarReglas(Pedido pedido, List<Pago> pagos, BigDecimal monto, TipoPago tipoPago) {
+        if (pedido.getEstatus() == EstatusPedido.cancelado) {
             throw new NegocioException("No se pueden registrar pagos en un pedido cancelado.");
         }
-        if (resumen.getSaldoPendiente().signum() == 0) {
+        BigDecimal saldo = calcularSaldoPendiente(pedido, pagos);
+        if (saldo.signum() == 0) {
             throw new NegocioException("El pedido ya está liquidado.");
         }
         Map<String, String> errores = new HashMap<>();
-        if (monto.compareTo(resumen.getSaldoPendiente()) > 0) {
-            errores.put("monto", "El monto no puede ser mayor al saldo pendiente ("
-                    + dinero(resumen.getSaldoPendiente()) + ").");
+        if (monto.compareTo(saldo) > 0) {
+            errores.put("monto", "El monto no puede ser mayor al saldo pendiente (" + dinero(saldo) + ").");
         }
-        boolean primerPago = resumen.getPagos().stream().noneMatch(this::esVigente);
+        BigDecimal anticipoMinimo = calcularAnticipoMinimo(pedido);
+        boolean primerPago = pagos.stream().noneMatch(this::esVigente);
         if (primerPago && tipoPago != TipoPago.anticipo) {
             errores.put("tipoPago", "El primer pago del pedido debe ser un anticipo.");
-        } else if (primerPago && !errores.containsKey("monto") && monto.compareTo(resumen.getAnticipoMinimo()) < 0) {
-            errores.put("monto", "El anticipo debe cubrir al menos el anticipo mínimo ("
-                    + dinero(resumen.getAnticipoMinimo()) + ").");
+        } else if (primerPago && !errores.containsKey("monto") && monto.compareTo(anticipoMinimo) < 0) {
+            errores.put("monto", "El anticipo debe cubrir al menos el anticipo mínimo (" + dinero(anticipoMinimo) + ").");
         }
         return errores;
     }

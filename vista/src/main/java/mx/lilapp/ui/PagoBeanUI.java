@@ -4,14 +4,15 @@ import jakarta.faces.model.SelectItem;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
 import mx.lilapp.entity.MetodoPago;
+import mx.lilapp.entity.Pago;
 import mx.lilapp.entity.Pedido;
-import mx.lilapp.entity.ResumenPagos;
 import mx.lilapp.entity.TipoPago;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadePago;
 import mx.lilapp.helper.PagoHelper;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,7 +28,8 @@ public class PagoBeanUI implements Serializable {
 
     private final PagoHelper helper = new PagoHelper();
     private List<Pedido> pedidos = new ArrayList<>();
-    private ResumenPagos resumen;
+    private Pedido pedido;
+    private List<Pago> pagos = new ArrayList<>();
     private String monto;
     private MetodoPago metodoPago;
     private TipoPago tipoPago;
@@ -37,7 +39,7 @@ public class PagoBeanUI implements Serializable {
 
     /** Carga la lista de pedidos para elegir uno y deja cerrado el formulario anterior. */
     public void cargarPedidos() {
-        resumen = null;
+        pedido = null;
         limpiarFormulario();
         try {
             pedidos = helper.listarPedidos();
@@ -52,7 +54,7 @@ public class PagoBeanUI implements Serializable {
     public void cargarPedido(Integer idPedido) {
         limpiarFormulario();
         try {
-            resumen = helper.consultarPagos(idPedido);
+            recargar(idPedido);
         } catch (NegocioException e) {
             cargarPedidos();
             mensajeError = e.getMessage();
@@ -66,7 +68,7 @@ public class PagoBeanUI implements Serializable {
     public void registrarPago() {
         mensajeError = null;
         mensajeExito = null;
-        Integer idPedido = resumen.getPedido().getIdPedido();
+        Integer idPedido = pedido.getIdPedido();
         try {
             errores = helper.validarCampos(idPedido, monto, metodoPago, tipoPago);
             if (!errores.isEmpty()) {
@@ -74,16 +76,21 @@ public class PagoBeanUI implements Serializable {
                 return;
             }
             helper.registrarPago(idPedido, monto, metodoPago, tipoPago);
-            resumen = helper.consultarPagos(idPedido);
+            recargar(idPedido);
             limpiarFormulario();
-            mensajeExito = "Pago registrado correctamente. Saldo restante: "
-                    + FacadePago.dinero(resumen.getSaldoPendiente()) + ".";
+            mensajeExito = "Pago registrado correctamente. Saldo restante: " + FacadePago.dinero(getSaldoPendiente()) + ".";
         } catch (NegocioException e) {
             mensajeError = e.getMessage();
         } catch (RuntimeException e) {
             LOGGER.log(Level.SEVERE, "No se pudo registrar el pago", e);
             mensajeError = "No se pudo registrar el pago. Inténtalo de nuevo.";
         }
+    }
+
+    /** Vuelve a leer el pedido y sus pagos para mostrar el estatus y los totales al dia. */
+    private void recargar(Integer idPedido) {
+        pedido = helper.consultarPedido(idPedido);
+        pagos = helper.listarPagos(idPedido);
     }
 
     /** Borra los datos capturados, los errores y los mensajes. */
@@ -102,7 +109,19 @@ public class PagoBeanUI implements Serializable {
     }
 
     public boolean isEnFormulario() {
-        return resumen != null;
+        return pedido != null;
+    }
+
+    public BigDecimal getTotalPagado() {
+        return helper.calcularTotalPagado(pagos);
+    }
+
+    public BigDecimal getSaldoPendiente() {
+        return helper.calcularSaldoPendiente(pedido, pagos);
+    }
+
+    public BigDecimal getAnticipoMinimo() {
+        return helper.calcularAnticipoMinimo(pedido);
     }
 
     public List<SelectItem> getMetodos() {
@@ -116,7 +135,7 @@ public class PagoBeanUI implements Serializable {
     }
 
     public List<Pedido> getPedidos() { return pedidos; }
-    public ResumenPagos getResumen() { return resumen; }
+    public Pedido getPedido() { return pedido; }
     public String getMonto() { return monto; }
     public void setMonto(String monto) { this.monto = monto; }
     public MetodoPago getMetodoPago() { return metodoPago; }
