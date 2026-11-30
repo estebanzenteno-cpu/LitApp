@@ -29,6 +29,24 @@ public class ProductoDAO extends AbstractDAO<Producto> {
         }
     }
 
+    /** Consulta en una sola operación los productos activos seleccionados para una cotización. */
+    public List<Producto> buscarActivosPorIds(List<Integer> idsProducto) {
+        if (idsProducto == null || idsProducto.isEmpty()) {
+            return List.of();
+        }
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            return em.createQuery(
+                            "SELECT p FROM Producto p WHERE p.estatus = :estatus AND p.idProducto IN :ids",
+                            Producto.class)
+                    .setParameter("estatus", Estatus.activo)
+                    .setParameter("ids", idsProducto)
+                    .getResultList();
+        } finally {
+            em.close();
+        }
+    }
+
     /** Busca un producto leyendo siempre de la base, para obtener su precio vigente; null si no existe. */
     @Override
     public Producto find(Object id) {

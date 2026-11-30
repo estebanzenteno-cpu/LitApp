@@ -42,4 +42,10 @@ public class CotizacionHelper implements Serializable {
         return ServiceFacadeLocator.getInstanceFacadeCotizacion()
                 .cotizar(idProducto, cantidad, talla, color, especificaciones, usuario);
     }
+
+    /** Calcula el total de las líneas seleccionadas usando los precios actuales del catálogo. */
+    public Cotizacion calcularPrecioTotal(List<Integer> idsProducto, List<Integer> cantidades) {
+        return ServiceFacadeLocator.getInstanceFacadeCotizacion()
+                .calcularPrecioTotal(idsProducto, cantidades);
+    }
 }

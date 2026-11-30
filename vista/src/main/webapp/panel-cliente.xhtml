@@ -8,11 +8,12 @@
     <title>Cotización | LitApp</title>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <h:outputStylesheet name="css/styles.css"/>
+    <h:outputStylesheet name="css/precio-total.css"/>
 </h:head>
 <h:body styleClass="lit-body">
     <header class="lit-header">
         <span class="lit-logo">LitApp</span>
-        <span class="lit-titulo">COTIZACIÓN</span>
+        <h:panelGroup id="tituloCotizacion" layout="block" styleClass="lit-titulo"><h:outputText value="#{cotizacionUI.paso eq 3 ? 'VER PRECIO TOTAL' : 'COTIZACIÓN'}"/></h:panelGroup>
         <h:form id="frmSalir">
             <p:commandButton value="Cerrar sesión" action="#{loginUI.cerrarSesion}" ajax="false" styleClass="lit-cot-salir"/>
         </h:form>
@@ -69,6 +70,8 @@
                               rendered="#{empty cotizacionUI.productosVisibles}"/>
 
                 <div class="lit-cot-acciones">
+                    <p:commandButton value="Ver precio total" action="#{cotizacionUI.verPrecioTotal}"
+                                     process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
                     <p:commandButton value="Continuar" action="#{cotizacionUI.continuar}"
                                      process="@this" update=":cotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
                 </div>
@@ -131,6 +134,11 @@
                             <p:commandButton value="Cotizar" action="#{cotizacionUI.cotizar}"
                                              process="@form" update=":cotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
                         </div>
+                        <h:panelGroup layout="block" styleClass="lit-cot-acciones"
+                                      rendered="#{not empty cotizacionUI.cotizacion}">
+                            <p:commandButton value="Ver precio total" action="#{cotizacionUI.verPrecioTotal}"
+                                             process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                        </h:panelGroup>
                     </section>
 
                     <section class="lit-cot-tarjeta lit-cot-resumen">
@@ -161,6 +169,65 @@
                         </h:panelGroup>
                     </section>
                 </div>
+            </h:form>
+
+            <!-- Resumen del precio total antes de continuar con el pedido. -->
+            <h:form id="frmPrecioTotal" rendered="#{cotizacionUI.paso eq 3}">
+                <section class="lit-precio-total">
+                    <h1 class="lit-cot-titulo">Productos seleccionados</h1>
+                    <p class="lit-precio-total-ayuda">El subtotal se obtiene multiplicando precio unitario × cantidad.</p>
+
+                    <h:panelGroup layout="block" styleClass="lit-precio-total-vacio"
+                                  rendered="#{empty cotizacionUI.detallesSeleccionados}">
+                        <strong>El carrito está vacío.</strong>
+                        <span>Agrega productos para calcular el precio total.</span>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" rendered="#{not empty cotizacionUI.detallesSeleccionados}">
+                        <h:panelGroup layout="block" styleClass="lit-cot-aviso-error"
+                                      rendered="#{not empty cotizacionUI.mensajeErrorPrecio}" role="alert">
+                            <h:outputText value="#{cotizacionUI.mensajeErrorPrecio}"/>
+                        </h:panelGroup>
+
+                        <div class="lit-precio-total-tabla">
+                            <div class="lit-precio-total-fila lit-precio-total-encabezado">
+                                <span>Producto</span><span>Precio unitario</span><span>Cantidad</span><span>Subtotal</span>
+                            </div>
+                            <ui:repeat value="#{cotizacionUI.detallesPrecioTotal}" var="detalle">
+                                <div class="lit-precio-total-fila">
+                                    <span><h:outputText value="#{detalle.producto.nombre}"/></span>
+                                    <span><h:outputText value="#{detalle.precioUnitario}">
+                                        <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                    </h:outputText></span>
+                                    <span><h:outputText value="#{detalle.cantidad}"/></span>
+                                    <strong><h:outputText value="#{detalle.subtotal}">
+                                        <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                    </h:outputText></strong>
+                                </div>
+                            </ui:repeat>
+                            <h:panelGroup layout="block" styleClass="lit-precio-total-total"
+                                          rendered="#{not empty cotizacionUI.resumenPrecio}">
+                                <strong>Precio total</strong>
+                                <strong><h:outputText value="#{cotizacionUI.resumenPrecio.total}">
+                                    <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                                </h:outputText></strong>
+                            </h:panelGroup>
+                        </div>
+
+                        <div class="lit-precio-total-acciones">
+                            <p:commandButton value="Ver precio total" action="#{cotizacionUI.verPrecioTotal}"
+                                             process="@this" update=":cotizacion"
+                                             styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                            <p:commandButton value="Agregar otro producto" action="#{cotizacionUI.agregarOtroProducto}"
+                                             process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
+                        </div>
+                    </h:panelGroup>
+
+                    <div class="lit-precio-total-regresar">
+                        <p:commandButton value="← Regresar" action="#{cotizacionUI.agregarOtroProducto}"
+                                         process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
+                    </div>
+                </section>
             </h:form>
 
         </h:panelGroup>

@@ -9,6 +9,7 @@ import mx.lilapp.entity.TipoProducto;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadeCotizacion;
 import mx.lilapp.helper.CotizacionHelper;
+import mx.lilapp.helper.LineaPrecioCotizacion;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ public class CotizacionBeanUI implements Serializable {
     private static final Logger LOGGER = Logger.getLogger(CotizacionBeanUI.class.getName());
     private static final int PASO_CATALOGO = 1;
     private static final int PASO_FORMULARIO = 2;
+    private static final int PASO_PRECIO_TOTAL = 3;
 
     private CotizacionHelper helper;
     private int paso = PASO_CATALOGO;
@@ -40,8 +42,11 @@ public class CotizacionBeanUI implements Serializable {
     private String color;
     private String especificaciones;
     private Cotizacion cotizacion;
+    private final List<LineaPrecioCotizacion> detallesSeleccionados = new ArrayList<>();
+    private Cotizacion resumenPrecio;
     private Map<String, String> errores = new HashMap<>();
     private String mensajeError;
+    private String mensajeErrorPrecio;
 
     /** Inicializa el helper y carga el catalogo al abrir la pantalla. */
     @PostConstruct
@@ -99,6 +104,10 @@ public class CotizacionBeanUI implements Serializable {
         }
         try {
             cotizacion = helper.cotizar(productoSeleccionado.getIdProducto(), cantidad, talla, color, especificaciones);
+            cotizacion.getDetalles().forEach(detalle -> detallesSeleccionados.add(new LineaPrecioCotizacion(
+                    detalle.getProducto().getIdProducto(), detalle.getProducto().getNombre(), detalle.getCantidad())));
+            resumenPrecio = null;
+            mensajeErrorPrecio = null;
         } catch (NegocioException e) {
             mensajeError = e.getMessage();
         } catch (RuntimeException e) {
@@ -120,6 +129,34 @@ public class CotizacionBeanUI implements Serializable {
 
     /** Vuelve al catalogo conservando el producto elegido. */
     public void regresar() {
+        limpiarFormulario();
+        paso = PASO_CATALOGO;
+    }
+
+    /** Abre el resumen y consulta el precio actual de cada producto del carrito. */
+    public void verPrecioTotal() {
+        paso = PASO_PRECIO_TOTAL;
+        resumenPrecio = null;
+        mensajeErrorPrecio = null;
+        if (detallesSeleccionados.isEmpty()) {
+            return;
+        }
+        try {
+            List<Integer> idsProducto = detallesSeleccionados.stream()
+                    .map(LineaPrecioCotizacion::getIdProducto).toList();
+            List<Integer> cantidades = detallesSeleccionados.stream()
+                    .map(LineaPrecioCotizacion::getCantidad).toList();
+            resumenPrecio = helper.calcularPrecioTotal(idsProducto, cantidades);
+        } catch (NegocioException e) {
+            mensajeErrorPrecio = e.getMessage();
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo calcular el precio total de la cotización", e);
+            mensajeErrorPrecio = "No se pudo calcular el precio total. Inténtalo de nuevo.";
+        }
+    }
+
+    /** Regresa al catálogo para agregar otro producto sin perder las líneas cotizadas. */
+    public void agregarOtroProducto() {
         limpiarFormulario();
         paso = PASO_CATALOGO;
     }
@@ -147,6 +184,12 @@ public class CotizacionBeanUI implements Serializable {
     public Integer getTipoFiltro() { return tipoFiltro; }
     public Producto getProductoSeleccionado() { return productoSeleccionado; }
     public Cotizacion getCotizacion() { return cotizacion; }
+    public List<LineaPrecioCotizacion> getDetallesSeleccionados() { return detallesSeleccionados; }
+    public Cotizacion getResumenPrecio() { return resumenPrecio; }
+    public List<mx.lilapp.entity.DetalleCotizacion> getDetallesPrecioTotal() {
+        return resumenPrecio == null ? List.of() : resumenPrecio.getDetalles();
+    }
+    public String getMensajeErrorPrecio() { return mensajeErrorPrecio; }
     public Map<String, String> getErrores() { return errores; }
     public String getMensajeError() { return mensajeError; }
     public String getCantidad() { return cantidad; }

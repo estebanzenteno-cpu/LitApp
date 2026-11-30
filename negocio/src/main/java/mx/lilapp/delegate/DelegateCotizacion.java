@@ -8,7 +8,14 @@ import mx.lilapp.entity.Usuario;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.persistence.integration.ServiceLocator;
 
+import java.util.List;
+
 public class DelegateCotizacion {
+
+    /** Obtiene los productos activos necesarios para preparar el resumen de precios. */
+    public List<Producto> buscarProductosActivos(List<Integer> idsProducto) {
+        return ServiceLocator.getInstanceProductoDAO().buscarActivosPorIds(idsProducto);
+    }
 
     /** Arma una cotizacion con una linea del producto y su precio vigente; sin guardarla. */
     public Cotizacion armar(Producto producto, Integer cantidad, String especificaciones) {

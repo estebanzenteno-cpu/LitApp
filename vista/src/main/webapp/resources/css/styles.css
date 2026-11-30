@@ -2458,6 +2458,30 @@ body .ui-selectonemenu.lit-select.lit-input-error {
     grid-template-columns: 6rem 1fr;
     column-gap: 1rem;
 }
+/* Productos del pedido */
+.lit-us2 { max-width: 900px; margin: 0 auto; }
+.lit-us2 h2 { font-size: 1.15rem; margin: 0 0 18px; }
+.lit-us2-cabecera { display:flex; justify-content:space-between; gap:20px; margin-bottom: 12px; }
+body .lit-us2-cabecera .lit-input { max-width: 550px; height: 40px; }
+body .ui-button.lit-us2-boton, body .ui-button.lit-us2-quitar { background:#4f535b; color:white; border:0; border-radius:6px; padding:10px 20px; font-weight:700; }
+body .ui-button.lit-us2-quitar { background:#f4dddd; color:#821d25; }
+.lit-us2-tabla { background:#a9c5a0; border-radius:6px; overflow:hidden; }
+.lit-us2-fila { display:grid; grid-template-columns: 2.2fr .8fr 1fr 1fr 1.7fr; align-items:center; gap:8px; padding:8px 12px; }
+.lit-us2-fila:nth-child(odd) { background:#bad1b1; }
+.lit-us2-fila.lit-us2-titulos { background:#4f535b; color:white; font-weight:700; }
+.lit-us2-fila-acciones { display:flex; gap:6px; }
+.lit-us2-vacio { padding:20px 12px; }
+.lit-us2-total { display:flex; justify-content:flex-end; gap:48px; padding:18px; font-weight:700; }
+.lit-us2-error, .lit-us2-exito { padding:12px; border-radius:6px; background:#fae1e1; color:#821d25; }
+.lit-us2-exito { background:#a9c5a0; color:#1a1a1a; }
+body .ui-button.lit-us2-guardar { display:block; margin:24px 0 0 auto; }
+.lit-us2-form { max-width:500px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+.lit-us2-form h3 { margin:0; }
+.lit-us2-precios, .lit-us2-form-acciones { display:flex; justify-content:space-between; gap:16px; }
+.lit-us2-form-acciones .ui-button { flex:1; }
+@media(max-width:700px) { .lit-us2-tabla { overflow-x:auto; } .lit-us2-fila { min-width:650px; } }
+
+body .lit-us2 .ui-inputfield.lit-us2-invalido { outline: 2px solid #821d25; outline-offset: -2px; }
 
 #frmUsuario .lit-confirmacion .ui-button.lit-boton {
     width: 100%;

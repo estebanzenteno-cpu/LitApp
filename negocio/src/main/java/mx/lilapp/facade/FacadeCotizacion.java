@@ -9,6 +9,8 @@ import mx.lilapp.entity.Producto;
 import mx.lilapp.exception.NegocioException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +85,45 @@ public class FacadeCotizacion {
         calcularTotales(cotizacion);
         delegateCotizacion.guardar(cotizacion, nombreUsuario);
         return cotizacion;
+    }
+
+    /** Calcula una vista previa con precios actuales, sin guardar otra cotización ni crear un pedido. */
+    public Cotizacion calcularPrecioTotal(List<Integer> idsProducto, List<Integer> cantidades) {
+        if (idsProducto == null || cantidades == null || idsProducto.isEmpty()
+                || idsProducto.size() != cantidades.size()) {
+            throw new NegocioException("Agrega productos para calcular el precio total.");
+        }
+        if (idsProducto.stream().anyMatch(id -> id == null)
+                || cantidades.stream().anyMatch(cantidad -> cantidad == null || cantidad < 1)) {
+            throw new NegocioException("Revisa los productos y cantidades de la cotización.");
+        }
+
+        List<Producto> productos = delegateCotizacion.buscarProductosActivos(idsProducto.stream().distinct().toList());
+        Map<Integer, Producto> productosPorId = new HashMap<>();
+        for (Producto producto : productos) {
+            productosPorId.put(producto.getIdProducto(), producto);
+        }
+        if (productosPorId.size() != idsProducto.stream().distinct().count()) {
+            throw new NegocioException(MSG_PRODUCTO_NO_DISPONIBLE);
+        }
+
+        Cotizacion resumen = new Cotizacion();
+        resumen.setDetalles(new ArrayList<>());
+        BigDecimal total = BigDecimal.ZERO;
+        for (int i = 0; i < idsProducto.size(); i++) {
+            Producto producto = productosPorId.get(idsProducto.get(i));
+            DetalleCotizacion detalle = new DetalleCotizacion();
+            detalle.setCotizacion(resumen);
+            detalle.setProducto(producto);
+            detalle.setCantidad(cantidades.get(i));
+            detalle.setPrecioUnitario(producto.getPrecio());
+            BigDecimal subtotal = producto.getPrecio().multiply(BigDecimal.valueOf(cantidades.get(i)));
+            detalle.setSubtotal(subtotal);
+            resumen.getDetalles().add(detalle);
+            total = total.add(subtotal);
+        }
+        resumen.setTotal(total);
+        return resumen;
     }
 
     /** Calcula el subtotal de cada linea (cantidad x precio unitario) y el total de la cotizacion. */
