@@ -42,6 +42,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String REGISTRAR_PAGO = "registrar-pago";
     public static final String CONSULTAR_PAGOS = "consultar-pagos";
     public static final String CONSULTAR_USUARIO = "consultar-usuario";
+    public static final String MODIFICAR_USUARIO = "modificar-usuario";
 
 
     @Inject
@@ -97,7 +98,8 @@ public class NavegacionBeanUI implements Serializable {
             proveedorUI.recargarOpcionesProducto();
         }
         usuarioUI.limpiarFormulario();
-        if (CONSULTAR_USUARIO.equals(destino)) {
+        usuarioUI.cancelarEdicion();
+        if (CONSULTAR_USUARIO.equals(destino) || MODIFICAR_USUARIO.equals(destino)) {
             usuarioUI.cargarUsuarios();
         }
         tipoProductoUI.limpiarFormulario();
@@ -160,6 +162,8 @@ public class NavegacionBeanUI implements Serializable {
             pagoUI.regresar();
         } else if (CONSULTAR_PAGOS.equals(pagina) && consultaPagosUI.isEnConsulta()) {
             consultaPagosUI.regresar();
+        } else if (MODIFICAR_USUARIO.equals(pagina) && usuarioUI.isEnEdicion()) {
+            usuarioUI.cancelarEdicion();
         } else if (MODIFICAR_TIPO.equals(pagina) && tipoProductoUI.isEnEdicion()) {
             tipoProductoUI.volverALista();
         } else if (MODIFICAR_ARCHIVO.equals(pagina) && modificarArchivoUI.isEnFormulario()) {
@@ -192,6 +196,7 @@ public class NavegacionBeanUI implements Serializable {
                 return MODULO_ARCHIVOS;
             case REGISTRAR_USUARIO:
             case CONSULTAR_USUARIO:
+            case MODIFICAR_USUARIO:
                 return MODULO_USUARIOS;
             case REGISTRAR_TIPO:
             case CONSULTAR_TIPO:
@@ -252,6 +257,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "REGISTRAR USUARIO";
             case CONSULTAR_USUARIO:
                 return "CONSULTAR USUARIOS";
+            case MODIFICAR_USUARIO:
+                return "MODIFICAR USUARIO";
             case MODULO_TIPOS:
                 return "TIPOS DE PRODUCTO";
             case REGISTRAR_TIPO:

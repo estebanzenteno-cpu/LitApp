@@ -97,7 +97,12 @@ public class DelegateUsuario {
     }
 
     public boolean existeCorreo(String correo) {
-        return ServiceLocator.getInstanceUsuarioDAO().findByCorreo(correo) != null;
+        return existeCorreo(correo, null);
+    }
+
+    public boolean existeCorreo(String correo, Integer idExcluir) {
+        Usuario usuario = ServiceLocator.getInstanceUsuarioDAO().findByCorreo(correo);
+        return usuario != null && (idExcluir == null || !idExcluir.equals(usuario.getIdUsuario()));
     }
 
     public String obtenerNombreUsuario(String usuarioOCorreo) {

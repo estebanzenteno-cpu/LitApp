@@ -42,6 +42,10 @@ public class FacadeUsuario {
     public static final String MSG_SIN_USUARIOS = "No hay usuarios registrados.";
     public static final String MSG_SIN_RESULTADOS = "No se encontraron usuarios con ese nombre o correo.";
     public static final String MSG_ERROR_CONSULTA = "No se pudieron consultar los usuarios. Inténtalo de nuevo.";
+    public static final String MSG_MODIFICACION_EXITOSA = "Cambios guardados con éxito.";
+    public static final String MSG_ROL_PROPIO = "No puedes quitarte el rol de gerente.";
+    public static final String MSG_USUARIO_NO_EXISTE = "El usuario ya no existe.";
+    public static final String MSG_ERROR_MODIFICAR = "No se pudieron guardar los cambios. Inténtalo de nuevo.";
 
     private static final Pattern CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern TELEFONO = Pattern.compile("^\\d{10}$");
@@ -62,6 +66,7 @@ public class FacadeUsuario {
         return delegateUsuario.autenticar(nombre, clave);
     }
 
+    /** Devuelve el nombre de usuario real aunque se haya iniciado sesión con el correo. */
     public String obtenerNombreUsuario(String usuarioOCorreo) {
         return delegateUsuario.obtenerNombreUsuario(usuarioOCorreo);
     }
@@ -89,15 +94,19 @@ public class FacadeUsuario {
     /** Revisa los campos del formulario y devuelve los errores por campo (vacío si todo está bien). */
     public Map<String, String> validarDatos(Usuario usuario) {
         Map<String, String> errores = new LinkedHashMap<>();
+        boolean esNuevo = usuario.getIdUsuario() == null;
 
         String nombre = usuario.getNombreUsuario() == null ? "" : usuario.getNombreUsuario().strip();
         usuario.setNombreUsuario(nombre);
-        if (nombre.isEmpty()) {
-            errores.put(CAMPO_NOMBRE, MSG_NOMBRE_OBLIGATORIO);
-        } else if (nombre.chars().anyMatch(Character::isWhitespace)) {
-            errores.put(CAMPO_NOMBRE, MSG_NOMBRE_ESPACIOS);
-        } else if (nombre.length() > 50) {
-            errores.put(CAMPO_NOMBRE, MSG_NOMBRE_LARGO);
+        // El nombre de usuario solo se valida al registrar; al modificar no se puede cambiar.
+        if (esNuevo) {
+            if (nombre.isEmpty()) {
+                errores.put(CAMPO_NOMBRE, MSG_NOMBRE_OBLIGATORIO);
+            } else if (nombre.chars().anyMatch(Character::isWhitespace)) {
+                errores.put(CAMPO_NOMBRE, MSG_NOMBRE_ESPACIOS);
+            } else if (nombre.length() > 50) {
+                errores.put(CAMPO_NOMBRE, MSG_NOMBRE_LARGO);
+            }
         }
 
         String correo = usuario.getCorreo() == null ? "" : usuario.getCorreo().strip().toLowerCase(Locale.ROOT);
@@ -118,19 +127,69 @@ public class FacadeUsuario {
             errores.put(CAMPO_ROL, MSG_ROL_OBLIGATORIO);
         }
 
-        if (usuario.getContrasena() == null || usuario.getContrasena().length() < MIN_CONTRASENA) {
+        String clave = usuario.getContrasena();
+        boolean claveVacia = clave == null || clave.isEmpty();
+        // Al registrar la contraseña es obligatoria; al modificar solo se valida si se escribe una nueva.
+        if ((esNuevo || !claveVacia) && (claveVacia || clave.length() < MIN_CONTRASENA)) {
             errores.put(CAMPO_CONTRASENA, MSG_CONTRASENA_CORTA);
         }
         return errores;
     }
 
-    /** Lanza un error si el nombre de usuario o el correo ya están registrados. */
+    /** Lanza un error si el nombre de usuario o el correo ya están registrados (sin contar al propio usuario). */
     public void validarDuplicados(Usuario usuario) {
-        if (delegateUsuario.existeNombreUsuario(usuario.getNombreUsuario())) {
+        if (usuario.getIdUsuario() == null && delegateUsuario.existeNombreUsuario(usuario.getNombreUsuario())) {
             throw new NegocioException(MSG_NOMBRE_REPETIDO);
         }
-        if (delegateUsuario.existeCorreo(usuario.getCorreo())) {
+        if (delegateUsuario.existeCorreo(usuario.getCorreo(), usuario.getIdUsuario())) {
             throw new NegocioException(MSG_CORREO_REPETIDO);
+        }
+    }
+
+    /** Devuelve una copia actualizada del usuario (gerente o empleado), o null si ya no existe. */
+    public Usuario obtenerUsuario(Integer idUsuario) {
+        if (idUsuario == null) {
+            return null;
+        }
+        return listarPersonal().stream()
+                .filter(u -> idUsuario.equals(u.getIdUsuario()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    /** Guarda correo, teléfono, rol y, si se escribió, la nueva contraseña encriptada. */
+    public Usuario modificarUsuario(Usuario usuario, String nuevaContrasena) {
+        usuario.setContrasena(nuevaContrasena);
+        Map<String, String> errores = validarDatos(usuario);
+        if (!errores.isEmpty()) {
+            throw new NegocioException(errores.values().iterator().next());
+        }
+        validarDuplicados(usuario);
+
+        Usuario actual = obtenerUsuario(usuario.getIdUsuario());
+        if (actual == null) {
+            throw new NegocioException(MSG_USUARIO_NO_EXISTE);
+        }
+        Rol rol = delegateRol.buscarPorId(usuario.getRol().getIdRol());
+        if (rol == null || !esRolInterno(rol)) {
+            throw new NegocioException(MSG_ROL_OBLIGATORIO);
+        }
+        actual.setCorreo(usuario.getCorreo());
+        actual.setTelefono(usuario.getTelefono());
+        actual.setRol(rol);
+        if (nuevaContrasena != null && !nuevaContrasena.isEmpty()) {
+            actual.setContrasena(encriptarContrasena(nuevaContrasena));
+        }
+        return delegateUsuario.actualizar(actual);
+    }
+
+    /** Impide que el gerente en sesión se quite a sí mismo el rol de gerente. */
+    public void validarRolPropio(Usuario usuario, String usuarioSesion) {
+        boolean esPropio = usuarioSesion != null && usuarioSesion.equalsIgnoreCase(usuario.getNombreUsuario());
+        boolean sigueGerente = usuario.getRol() != null && usuario.getRol().getNombreRol() != null
+                && "gerente".equalsIgnoreCase(usuario.getRol().getNombreRol().strip());
+        if (esPropio && !sigueGerente) {
+            throw new NegocioException(MSG_ROL_PROPIO);
         }
     }
 
@@ -144,6 +203,7 @@ public class FacadeUsuario {
         }
     }
 
+    /** Devuelve los gerentes y empleados registrados. */
     public List<Usuario> listarPersonal() {
         return delegateUsuario.listarPersonal();
     }

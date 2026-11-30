@@ -34,6 +34,11 @@ public class UsuarioBeanUI implements Serializable {
     private Usuario usuarioRegistrado;
     private List<Usuario> usuarios = new ArrayList<>();
     private String busqueda;
+    private Usuario usuarioSeleccionado;
+    private Integer idRolEdicion;
+    private String nuevaContrasena;
+    private boolean modificacionExitosa;
+    private Usuario usuarioModificado;
 
 
     /** Valida el formulario y registra la cuenta del empleado o gerente. */
@@ -123,6 +128,99 @@ public class UsuarioBeanUI implements Serializable {
         return usuario == null || usuario.getEstatus() == null ? "" : etiquetaEstatus(usuario.getEstatus().name());
     }
 
+    public void seleccionarUsuario(Usuario usuario) {
+        cancelarEdicion();
+        Usuario actual = null;
+        try {
+            actual = ServiceFacadeLocator.getInstanceFacadeUsuario().obtenerUsuario(usuario.getIdUsuario());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo obtener el usuario", e);
+        }
+        if (actual == null) {
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, FacadeUsuario.MSG_USUARIO_NO_EXISTE);
+            cargarUsuarios();
+            return;
+        }
+        usuarioSeleccionado = actual;
+        idRolEdicion = actual.getRol() == null ? null : actual.getRol().getIdRol();
+    }
+
+    /** Valida y guarda los cambios del usuario seleccionado. */
+    public void guardarCambios() {
+        errores = new HashMap<>();
+        modificacionExitosa = false;
+        if (!esGerente()) {
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, FacadeUsuario.MSG_SOLO_GERENTE);
+            return;
+        }
+        FacadeUsuario facade = ServiceFacadeLocator.getInstanceFacadeUsuario();
+        Usuario cambios = armarCambios();
+        errores = facade.validarDatos(cambios);
+        if (!errores.isEmpty()) {
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, errores.values().iterator().next());
+            return;
+        }
+        try {
+            facade.validarRolPropio(cambios, usuarioSesion());
+            usuarioModificado = facade.modificarUsuario(cambios, nuevaContrasena);
+            modificacionExitosa = true;
+            nuevaContrasena = null;
+            mostrarMensaje(FacesMessage.SEVERITY_INFO, FacadeUsuario.MSG_MODIFICACION_EXITOSA);
+        } catch (NegocioException e) {
+            if (FacadeUsuario.MSG_CORREO_REPETIDO.equals(e.getMessage())) {
+                errores.put(FacadeUsuario.CAMPO_CORREO, e.getMessage());
+            } else if (FacadeUsuario.MSG_ROL_PROPIO.equals(e.getMessage())) {
+                errores.put(FacadeUsuario.CAMPO_ROL, e.getMessage());
+            }
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, e.getMessage());
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo modificar el usuario", e);
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, FacadeUsuario.MSG_ERROR_MODIFICAR);
+        }
+    }
+
+    /** Cierra el formulario de modificación y regresa a la lista actualizada. */
+    public void cancelarEdicion() {
+        boolean estabaEditando = usuarioSeleccionado != null;
+        usuarioSeleccionado = null;
+        idRolEdicion = null;
+        nuevaContrasena = null;
+        modificacionExitosa = false;
+        usuarioModificado = null;
+        errores = new HashMap<>();
+        if (estabaEditando) {
+            cargarUsuarios();
+        }
+    }
+
+    public boolean isEnEdicion() {
+        return usuarioSeleccionado != null;
+    }
+
+    /** Copia lo editado en un usuario aparte para validar sin tocar el que se muestra en pantalla. */
+    private Usuario armarCambios() {
+        Usuario usuario = new Usuario();
+        usuario.setIdUsuario(usuarioSeleccionado.getIdUsuario());
+        usuario.setNombreUsuario(usuarioSeleccionado.getNombreUsuario());
+        usuario.setCorreo(usuarioSeleccionado.getCorreo());
+        usuario.setTelefono(usuarioSeleccionado.getTelefono());
+        usuario.setContrasena(nuevaContrasena);
+        if (idRolEdicion != null) {
+            getRoles().stream().filter(r -> idRolEdicion.equals(r.getIdRol())).findFirst().ifPresent(usuario::setRol);
+        }
+        return usuario;
+    }
+
+    private String usuarioSesion() {
+        Object usuario = FacesContext.getCurrentInstance().getExternalContext().getSessionMap()
+                .get(LoginBeanUI.USUARIO_SESION);
+        return usuario == null ? null : usuario.toString();
+    }
+
+    public String getRolModificado() {
+        return usuarioModificado == null ? "" : etiquetaRol(usuarioModificado.getRol());
+    }
+
     /** Copia los datos del formulario en un usuario nuevo para no alterar lo que se ve en pantalla. */
     private Usuario armarUsuario() {
         Usuario usuario = new Usuario();
@@ -192,4 +290,11 @@ public class UsuarioBeanUI implements Serializable {
     public List<Usuario> getUsuarios() { return usuarios; }
     public String getBusqueda() { return busqueda; }
     public void setBusqueda(String busqueda) { this.busqueda = busqueda; }
+    public Usuario getUsuarioSeleccionado() { return usuarioSeleccionado; }
+    public Integer getIdRolEdicion() { return idRolEdicion; }
+    public void setIdRolEdicion(Integer idRolEdicion) { this.idRolEdicion = idRolEdicion; }
+    public String getNuevaContrasena() { return nuevaContrasena; }
+    public void setNuevaContrasena(String nuevaContrasena) { this.nuevaContrasena = nuevaContrasena; }
+    public boolean isModificacionExitosa() { return modificacionExitosa; }
+    public Usuario getUsuarioModificado() { return usuarioModificado; }
 }
