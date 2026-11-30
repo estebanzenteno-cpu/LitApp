@@ -1,0 +1,76 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmDesactivarUsuario" styleClass="lit-consulta">
+
+        <h:panelGroup rendered="#{not empty usuarioUI.avisoError}" layout="block"
+                      styleClass="lit-aviso-tipo lit-aviso-tipo-error">
+            <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+            <h:outputText value="#{usuarioUI.avisoError}"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{not empty usuarioUI.avisoExito}" layout="block"
+                      styleClass="lit-aviso-tipo lit-aviso-tipo-exito">
+            <i class="pi pi-check-circle" aria-hidden="true"></i>
+            <h:outputText value="#{usuarioUI.avisoExito}"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{not empty usuarioUI.usuarios}" layout="block" styleClass="lit-usu-tabla">
+            <div class="lit-usu-fila lit-usu-fila-estatus lit-usu-titulos">
+                <span>Usuario</span><span>Correo</span><span>Rol</span><span>Estatus</span><span></span>
+            </div>
+            <ui:repeat value="#{usuarioUI.usuarios}" var="u">
+                <div class="lit-usu-fila lit-usu-fila-estatus">
+                    <span class="lit-usu-nombre">#{u.nombreUsuario}</span>
+                    <span class="lit-usu-correo">#{u.correo}</span>
+                    <span>#{usuarioUI.etiquetaRol(u.rol)}</span>
+                    <span>
+                        <h:outputText value="#{usuarioUI.textoEstatus(u)}"
+                                      styleClass="lit-usu-estatus lit-usu-#{u.estatus}"/>
+                    </span>
+                    <!-- Activo: pide confirmación antes de desactivar -->
+                    <p:commandButton value="Desactivar" rendered="#{usuarioUI.esActivo(u)}"
+                                     action="#{usuarioUI.confirmarCambioEstatus(u)}"
+                                     process="@this" update=":frmDesactivarUsuario:dlgDesactivarContenido"
+                                     oncomplete="PF('dlgDesactivarUsuario').show()"
+                                     styleClass="lit-boton lit-usu-boton lit-boton-borrar"/>
+                    <!-- Inactivo: se reactiva directo -->
+                    <p:commandButton value="Reactivar" rendered="#{not usuarioUI.esActivo(u)}"
+                                     actionListener="#{usuarioUI.confirmarCambioEstatus(u)}"
+                                     action="#{usuarioUI.cambiarEstatus}"
+                                     process="@this" update="@form :msgs"
+                                     styleClass="lit-boton lit-usu-boton lit-usu-boton-reactivar"/>
+                </div>
+            </ui:repeat>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{empty usuarioUI.usuarios}" layout="block"
+                      styleClass="lit-mensaje-vacio lit-usu-vacio">
+            <strong>No hay usuarios registrados.</strong>
+        </h:panelGroup>
+
+        <p:dialog id="dlgDesactivarUsuario" widgetVar="dlgDesactivarUsuario" header="Desactivar usuario"
+                  modal="true" closable="false" resizable="false">
+            <h:panelGroup id="dlgDesactivarContenido" layout="block" styleClass="lit-dialogo-eliminar">
+                <p>
+                    ¿Desactivar al usuario
+                    <strong><h:outputText value="#{usuarioUI.usuarioSeleccionado.nombreUsuario}"/></strong>?
+                </p>
+                <p class="lit-ayuda">No podrá iniciar sesión hasta que lo reactives. Sus datos y pagos registrados se conservan.</p>
+                <div class="lit-dialogo-botones">
+                    <p:commandButton value="Cancelar" action="#{usuarioUI.cancelar}"
+                                     process="@this" update="@form"
+                                     onclick="PF('dlgDesactivarUsuario').hide()"
+                                     styleClass="lit-boton"/>
+                    <p:commandButton value="Sí, desactivar" action="#{usuarioUI.cambiarEstatus}"
+                                     process="@this" update="@form :msgs"
+                                     onclick="PF('dlgDesactivarUsuario').hide()"
+                                     styleClass="lit-boton lit-boton-borrar"/>
+                </div>
+            </h:panelGroup>
+        </p:dialog>
+
+    </h:form>
+</ui:composition>

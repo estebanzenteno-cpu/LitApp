@@ -1,6 +1,7 @@
 package mx.lilapp.delegate;
 
 import mx.lilapp.entity.Cliente;
+import mx.lilapp.entity.Estatus;
 import mx.lilapp.entity.Rol;
 import mx.lilapp.entity.Usuario;
 import mx.lilapp.exception.NegocioException;
@@ -19,6 +20,7 @@ public class DelegateUsuario {
     public static final String MSG_CORREO_DUPLICADO = "El correo utilizado ya tiene una cuenta asignada";
     public static final String MSG_USUARIO_DUPLICADO = "El nombre de usuario ya está registrado";
     public static final String MSG_ROL_NO_DISPONIBLE = "No se pudo asignar el rol de cliente";
+    public static final String MSG_CUENTA_INACTIVA = "Tu cuenta está inactiva. Contacta al gerente.";
 
     private static final Pattern CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern TELEFONO = Pattern.compile("^\\d{10}$");
@@ -114,19 +116,22 @@ public class DelegateUsuario {
         return usuario == null ? usuarioOCorreo : usuario.getNombreUsuario();
     }
 
+    public void validarActivo(Usuario usuario) {
+        if (usuario.getEstatus() == Estatus.inactivo) {
+            throw new NegocioException(MSG_CUENTA_INACTIVA);
+        }
+    }
+
     public RolAcceso autenticar(String nombre, char[] clave) {
         if (nombre == null || nombre.isBlank() || clave == null || clave.length == 0) {
             return null;
         }
 
-        UsuarioDAO dao = ServiceLocator.getInstanceUsuarioDAO();
-        Usuario usuario = dao.findByNombreUsuario(nombre.strip());
-        if (usuario == null) {
-            usuario = dao.findByCorreo(nombre.strip());
-        }
+        Usuario usuario = ServiceLocator.getInstanceUsuarioDAO().findParaLogin(nombre.strip());
         if (usuario == null || !Contrasenas.verificar(clave, usuario.getContrasena())) {
             return null;
         }
+        validarActivo(usuario);
 
         String rol = usuario.getRol().getNombreRol().strip().toLowerCase(Locale.ROOT);
         return switch (rol) {

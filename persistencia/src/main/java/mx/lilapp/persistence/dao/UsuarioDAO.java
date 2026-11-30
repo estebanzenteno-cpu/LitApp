@@ -26,6 +26,27 @@ public class UsuarioDAO extends AbstractDAO<Usuario> {
         return resultado.isEmpty() ? null : resultado.get(0);
     }
 
+    public Usuario findParaLogin(String usuarioOCorreo) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            List<Usuario> resultado = em.createQuery("SELECT u FROM Usuario u JOIN FETCH u.rol "
+                            + "WHERE LOWER(u.nombreUsuario) = LOWER(:valor)", Usuario.class)
+                    .setParameter("valor", usuarioOCorreo)
+                    .setMaxResults(1)
+                    .getResultList();
+            if (resultado.isEmpty()) {
+                resultado = em.createQuery("SELECT u FROM Usuario u JOIN FETCH u.rol "
+                                + "WHERE LOWER(u.correo) = LOWER(:valor)", Usuario.class)
+                        .setParameter("valor", usuarioOCorreo)
+                        .setMaxResults(1)
+                        .getResultList();
+            }
+            return resultado.isEmpty() ? null : resultado.get(0);
+        } finally {
+            em.close();
+        }
+    }
+
     public Usuario findByNombreUsuario(String nombreUsuario) {
         List<Usuario> resultado = getEntityManager()
                 .createQuery("SELECT u FROM Usuario u WHERE LOWER(u.nombreUsuario) = LOWER(:nombreUsuario)", Usuario.class)

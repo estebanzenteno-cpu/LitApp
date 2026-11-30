@@ -4,12 +4,14 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Named;
+import mx.lilapp.entity.Estatus;
 import mx.lilapp.entity.Rol;
 import mx.lilapp.entity.Usuario;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadeUsuario;
 import mx.lilapp.integration.ServiceFacadeLocator;
 import mx.lilapp.seguridad.RolAcceso;
+
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -39,6 +41,8 @@ public class UsuarioBeanUI implements Serializable {
     private String nuevaContrasena;
     private boolean modificacionExitosa;
     private Usuario usuarioModificado;
+    private String avisoError;
+    private String avisoExito;
 
 
     /** Valida el formulario y registra la cuenta del empleado o gerente. */
@@ -188,6 +192,8 @@ public class UsuarioBeanUI implements Serializable {
         modificacionExitosa = false;
         usuarioModificado = null;
         errores = new HashMap<>();
+        avisoError = null;
+        avisoExito = null;
         if (estabaEditando) {
             cargarUsuarios();
         }
@@ -219,6 +225,52 @@ public class UsuarioBeanUI implements Serializable {
 
     public String getRolModificado() {
         return usuarioModificado == null ? "" : etiquetaRol(usuarioModificado.getRol());
+    }
+
+    /** Guarda el usuario al que se le cambiará el estatus (antes de confirmar). */
+    public void confirmarCambioEstatus(Usuario usuario) {
+        usuarioSeleccionado = usuario;
+        avisoError = null;
+        avisoExito = null;
+    }
+
+    /** Desactiva o reactiva al usuario seleccionado y recarga la lista. */
+    public void cambiarEstatus() {
+        avisoError = null;
+        avisoExito = null;
+        if (usuarioSeleccionado == null) {
+            return;
+        }
+        if (!esGerente()) {
+            avisoError = FacadeUsuario.MSG_SOLO_GERENTE;
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, avisoError);
+            return;
+        }
+        try {
+            Usuario actualizado = ServiceFacadeLocator.getInstanceFacadeUsuario()
+                    .cambiarEstatus(usuarioSeleccionado.getIdUsuario(), usuarioSesion());
+            avisoExito = actualizado.getEstatus() == Estatus.inactivo
+                    ? FacadeUsuario.MSG_DESACTIVADO : FacadeUsuario.MSG_REACTIVADO;
+            mostrarMensaje(FacesMessage.SEVERITY_INFO, avisoExito);
+        } catch (NegocioException e) {
+            avisoError = e.getMessage();
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, avisoError);
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo cambiar el estatus del usuario", e);
+            avisoError = FacadeUsuario.MSG_ERROR_ESTATUS;
+            mostrarMensaje(FacesMessage.SEVERITY_ERROR, avisoError);
+        }
+        usuarioSeleccionado = null;
+        cargarUsuarios();
+    }
+
+    /** Cierra el diálogo de confirmación sin cambiar nada. */
+    public void cancelar() {
+        usuarioSeleccionado = null;
+    }
+
+    public boolean esActivo(Usuario usuario) {
+        return usuario != null && usuario.getEstatus() != Estatus.inactivo;
     }
 
     /** Copia los datos del formulario en un usuario nuevo para no alterar lo que se ve en pantalla. */
@@ -297,4 +349,6 @@ public class UsuarioBeanUI implements Serializable {
     public void setNuevaContrasena(String nuevaContrasena) { this.nuevaContrasena = nuevaContrasena; }
     public boolean isModificacionExitosa() { return modificacionExitosa; }
     public Usuario getUsuarioModificado() { return usuarioModificado; }
+    public String getAvisoError() { return avisoError; }
+    public String getAvisoExito() { return avisoExito; }
 }

@@ -46,6 +46,10 @@ public class FacadeUsuario {
     public static final String MSG_ROL_PROPIO = "No puedes quitarte el rol de gerente.";
     public static final String MSG_USUARIO_NO_EXISTE = "El usuario ya no existe.";
     public static final String MSG_ERROR_MODIFICAR = "No se pudieron guardar los cambios. Inténtalo de nuevo.";
+    public static final String MSG_DESACTIVADO = "Usuario desactivado con éxito.";
+    public static final String MSG_REACTIVADO = "Usuario reactivado con éxito.";
+    public static final String MSG_NO_PROPIO = "No puedes desactivar tu propia cuenta.";
+    public static final String MSG_ERROR_ESTATUS = "No se pudo cambiar el estatus. Inténtalo de nuevo.";
 
     private static final Pattern CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
     private static final Pattern TELEFONO = Pattern.compile("^\\d{10}$");
@@ -190,6 +194,27 @@ public class FacadeUsuario {
                 && "gerente".equalsIgnoreCase(usuario.getRol().getNombreRol().strip());
         if (esPropio && !sigueGerente) {
             throw new NegocioException(MSG_ROL_PROPIO);
+        }
+    }
+
+    public Usuario cambiarEstatus(Integer idUsuario, String usuarioSesion) {
+        Usuario usuario = obtenerUsuario(idUsuario);
+        if (usuario == null) {
+            throw new NegocioException(MSG_USUARIO_NO_EXISTE);
+        }
+        if (usuario.getEstatus() == Estatus.inactivo) {
+            usuario.setEstatus(Estatus.activo);
+        } else {
+            validarNoEsPropio(usuario, usuarioSesion);
+            usuario.setEstatus(Estatus.inactivo);
+        }
+        return delegateUsuario.actualizar(usuario);
+    }
+
+    /** Impide que el gerente en sesión desactive su propia cuenta. */
+    public void validarNoEsPropio(Usuario usuario, String usuarioSesion) {
+        if (usuarioSesion != null && usuarioSesion.equalsIgnoreCase(usuario.getNombreUsuario())) {
+            throw new NegocioException(MSG_NO_PROPIO);
         }
     }
 

@@ -2568,3 +2568,17 @@ body .ui-selectonemenu.lit-select.lit-input-error {
     width: 100%;
     margin-top: 18px;
 }
+
+.lit-usu-fila.lit-usu-fila-estatus {
+    grid-template-columns: 1fr 1.5fr .8fr 5.5rem 7rem;
+}
+
+body .ui-button.lit-boton.lit-usu-boton-reactivar {
+    background: #2f7a3a;
+    color: #ffffff;
+}
+
+#frmDesactivarUsuario .lit-aviso-tipo {
+    width: 100%;
+    box-sizing: border-box;
+}
