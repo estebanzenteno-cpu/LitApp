@@ -1,0 +1,48 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmConsultaUsuario" styleClass="lit-consulta">
+
+        <div class="lit-busqueda-proveedor">
+            <i class="pi pi-search" aria-hidden="true"></i>
+            <p:inputText id="busquedaUsuario" value="#{usuarioUI.busqueda}"
+                         placeholder="Buscar por nombre de usuario o correo" styleClass="lit-input"/>
+            <p:defaultCommand target="btnBuscarUsuario"/>
+            <p:commandButton id="btnBuscarUsuario" value="Buscar" action="#{usuarioUI.buscarUsuarios}"
+                             process="@this busquedaUsuario" update="@form :msgs"
+                             styleClass="lit-boton"/>
+            <p:commandButton value="Limpiar" action="#{usuarioUI.limpiarBusqueda}"
+                             process="@this" update="@form :msgs"
+                             styleClass="lit-boton lit-boton-limpiar">
+                <p:resetInput target="busquedaUsuario"/>
+            </p:commandButton>
+        </div>
+
+        <h:panelGroup rendered="#{not empty usuarioUI.usuarios}" layout="block" styleClass="lit-usu-tabla">
+            <div class="lit-usu-fila lit-usu-titulos">
+                <span>Usuario</span><span>Correo</span><span>Rol</span><span>Estatus</span>
+            </div>
+            <ui:repeat value="#{usuarioUI.usuarios}" var="u">
+                <div class="lit-usu-fila">
+                    <span class="lit-usu-nombre">#{u.nombreUsuario}</span>
+                    <span class="lit-usu-correo">#{u.correo}</span>
+                    <span>#{usuarioUI.etiquetaRol(u.rol)}</span>
+                    <span>
+                        <h:outputText value="#{usuarioUI.textoEstatus(u)}"
+                                      styleClass="lit-usu-estatus lit-usu-#{u.estatus}"/>
+                    </span>
+                </div>
+            </ui:repeat>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{empty usuarioUI.usuarios}" layout="block"
+                      styleClass="lit-mensaje-vacio lit-usu-vacio">
+            <strong><h:outputText value="#{usuarioUI.mensajeVacio}"/></strong>
+            <h:outputText value="Prueba con otro nombre o limpia la búsqueda."
+                          styleClass="lit-usu-vacio-nota" rendered="#{usuarioUI.busquedaActiva}"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>

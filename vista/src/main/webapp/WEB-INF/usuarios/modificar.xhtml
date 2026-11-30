@@ -1,0 +1,118 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmModificarUsuario" styleClass="lit-consulta">
+
+        <h:panelGroup rendered="#{not usuarioUI.enEdicion}" layout="block">
+            <h:panelGroup rendered="#{not empty usuarioUI.usuarios}" layout="block" styleClass="lit-usu-tabla">
+                <div class="lit-usu-fila lit-usu-fila-modificar lit-usu-titulos">
+                    <span>Usuario</span><span>Correo</span><span>Rol</span><span></span>
+                </div>
+                <ui:repeat value="#{usuarioUI.usuarios}" var="u">
+                    <div class="lit-usu-fila lit-usu-fila-modificar">
+                        <span class="lit-usu-nombre">#{u.nombreUsuario}</span>
+                        <span class="lit-usu-correo">#{u.correo}</span>
+                        <span>#{usuarioUI.etiquetaRol(u.rol)}</span>
+                        <p:commandButton value="Modificar" action="#{usuarioUI.seleccionarUsuario(u)}"
+                                         process="@this" update="@form :msgs"
+                                         styleClass="lit-boton lit-usu-boton"/>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{empty usuarioUI.usuarios}" layout="block"
+                          styleClass="lit-mensaje-vacio lit-usu-vacio">
+                <strong>No hay usuarios registrados.</strong>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{usuarioUI.enEdicion and not usuarioUI.modificacionExitosa}" layout="block"
+                      styleClass="lit-form lit-form-usuario">
+            <div class="lit-campos-usuario">
+                <div class="lit-fila lit-fila-usuario">
+                    <div class="lit-campo-usuario">
+                        <label for="frmModificarUsuario:nombreEdicion" class="lit-etiqueta-usuario">Nombre de usuario</label>
+                        <p:inputText id="nombreEdicion" value="#{usuarioUI.usuarioSeleccionado.nombreUsuario}"
+                                     disabled="true" styleClass="lit-input lit-ancho lit-input-opcional"/>
+                        <h:outputText value="El nombre de usuario no se puede cambiar." styleClass="lit-ayuda"/>
+                    </div>
+                    <div class="lit-campo-usuario">
+                        <label for="frmModificarUsuario:correoEdicion" class="lit-etiqueta-usuario">Correo*</label>
+                        <p:inputText id="correoEdicion" type="email" value="#{usuarioUI.usuarioSeleccionado.correo}"
+                                     maxlength="150" autocomplete="off"
+                                     styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['correo'] ? 'lit-input-error' : ''}"/>
+                        <h:outputText value="#{usuarioUI.errores['correo']}" styleClass="lit-error-campo"
+                                      rendered="#{not empty usuarioUI.errores['correo']}"/>
+                    </div>
+                </div>
+
+                <div class="lit-fila lit-fila-usuario">
+                    <div class="lit-campo-usuario">
+                        <label for="frmModificarUsuario:telefonoEdicion" class="lit-etiqueta-usuario">Teléfono*</label>
+                        <p:inputText id="telefonoEdicion" value="#{usuarioUI.usuarioSeleccionado.telefono}"
+                                     maxlength="10" autocomplete="off"
+                                     styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['telefono'] ? 'lit-input-error' : ''}"/>
+                        <p:keyFilter for="telefonoEdicion" mask="pint"/>
+                        <h:outputText value="#{usuarioUI.errores['telefono']}" styleClass="lit-error-campo"
+                                      rendered="#{not empty usuarioUI.errores['telefono']}"/>
+                    </div>
+                    <div class="lit-campo-usuario">
+                        <label for="frmModificarUsuario:rolEdicion" class="lit-etiqueta-usuario">Rol*</label>
+                        <p:selectOneMenu id="rolEdicion" value="#{usuarioUI.idRolEdicion}"
+                                         styleClass="lit-select #{not empty usuarioUI.errores['rol'] ? 'lit-input-error' : ''}"
+                                         panelStyleClass="lit-select-panel">
+                            <f:selectItem itemLabel="Selecciona un rol" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItems value="#{usuarioUI.roles}" var="r"
+                                           itemLabel="#{usuarioUI.etiquetaRol(r)}" itemValue="#{r.idRol}"/>
+                        </p:selectOneMenu>
+                        <h:outputText value="#{usuarioUI.errores['rol']}" styleClass="lit-error-campo"
+                                      rendered="#{not empty usuarioUI.errores['rol']}"/>
+                    </div>
+                </div>
+
+                <div class="lit-campo-usuario">
+                    <label for="frmModificarUsuario:nuevaContrasena" class="lit-etiqueta-usuario">Nueva contraseña (opcional)</label>
+                    <p:password id="nuevaContrasena" value="#{usuarioUI.nuevaContrasena}" maxlength="128"
+                                redisplay="false" autocomplete="new-password"
+                                placeholder="Déjala vacía para conservar la actual"
+                                styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['contrasena'] ? 'lit-input-error' : ''}"/>
+                    <h:outputText value="Mínimo 12 caracteres si la cambias." styleClass="lit-ayuda"
+                                  rendered="#{empty usuarioUI.errores['contrasena']}"/>
+                    <h:outputText value="#{usuarioUI.errores['contrasena']}" styleClass="lit-error-campo"
+                                  rendered="#{not empty usuarioUI.errores['contrasena']}"/>
+                </div>
+
+                <div class="lit-acciones">
+                    <p:commandButton value="Guardar cambios" action="#{usuarioUI.guardarCambios}"
+                                     process="@this correoEdicion telefonoEdicion rolEdicion nuevaContrasena"
+                                     update="@form :msgs" styleClass="lit-boton"/>
+                    <p:commandButton value="Cancelar" action="#{usuarioUI.cancelarEdicion}"
+                                     process="@this" update="@form :msgs" styleClass="lit-boton">
+                        <p:resetInput target="@form"/>
+                    </p:commandButton>
+                </div>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{usuarioUI.modificacionExitosa}" layout="block" styleClass="lit-confirmacion">
+            <i class="pi pi-check-circle lit-confirmacion-icono"></i>
+            <h2 class="lit-confirmacion-titulo">Cambios guardados con éxito</h2>
+            <div class="lit-resumen lit-usu-resumen">
+                <strong>Usuario:</strong>
+                <h:outputText value="#{usuarioUI.usuarioModificado.nombreUsuario}"/>
+                <strong>Correo:</strong>
+                <h:outputText value="#{usuarioUI.usuarioModificado.correo}"/>
+                <strong>Teléfono:</strong>
+                <h:outputText value="#{usuarioUI.usuarioModificado.telefono}"/>
+                <strong>Rol:</strong>
+                <h:outputText value="#{usuarioUI.rolModificado}"/>
+            </div>
+            <p:commandButton value="Volver a la lista" action="#{usuarioUI.cancelarEdicion}"
+                             process="@this" update="@form :msgs" styleClass="lit-boton lit-usu-volver"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>

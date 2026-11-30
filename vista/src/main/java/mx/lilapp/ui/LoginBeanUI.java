@@ -5,6 +5,7 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpServletRequest;
+import mx.lilapp.exception.NegocioException;
 import mx.lilapp.integration.ServiceFacadeLocator;
 import mx.lilapp.seguridad.RolAcceso;
 
@@ -31,6 +32,8 @@ public class LoginBeanUI {
         RolAcceso rol;
         try {
             rol = ServiceFacadeLocator.getInstanceFacadeUsuario().autenticar(usuario.strip(), clave);
+        } catch (NegocioException e) {
+            return error(e.getMessage());
         } catch (RuntimeException e) {
             LOGGER.log(Level.WARNING, "No se pudo iniciar sesión", e);
             return error("No se pudo iniciar sesión. Inténtalo más tarde.");
@@ -42,7 +45,8 @@ public class LoginBeanUI {
         FacesContext ctx = FacesContext.getCurrentInstance();
         HttpServletRequest request = (HttpServletRequest) ctx.getExternalContext().getRequest();
         request.getSession().setAttribute(ROL_SESION, rol);
-        request.getSession().setAttribute(USUARIO_SESION, usuario.strip());
+        String nombreSesion = ServiceFacadeLocator.getInstanceFacadeUsuario().obtenerNombreUsuario(usuario.strip());
+        request.getSession().setAttribute(USUARIO_SESION, nombreSesion);
         request.changeSessionId();
         ctx.getExternalContext().getFlash().setKeepMessages(true);
         ctx.addMessage(null, new FacesMessage("Inicio de sesión exitoso."));

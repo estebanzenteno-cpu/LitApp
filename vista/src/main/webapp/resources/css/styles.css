@@ -2487,3 +2487,122 @@ body .lit-us2 .ui-inputfield.lit-us2-invalido { outline: 2px solid #821d25; outl
     width: 100%;
     margin-top: 18px;
 }
+
+.lit-usu-tabla {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 16px auto;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--lit-verde);
+    box-shadow: var(--lit-sombra);
+}
+
+.lit-usu-fila {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr .8fr 6rem;
+    align-items: center;
+    column-gap: .75rem;
+    min-height: 44px;
+    padding: 4px;
+    border-bottom: 1px solid rgb(80 87 90 / 30%);
+    color: #50575a;
+}
+
+.lit-usu-fila:last-child {
+    border-bottom: 0;
+}
+
+.lit-usu-titulos {
+    min-height: 36px;
+    border-bottom: 2px solid var(--lit-gris-oscuro);
+    font-weight: 700;
+    color: var(--lit-texto);
+}
+
+.lit-usu-nombre {
+    font-weight: 700;
+    color: var(--lit-texto);
+}
+
+.lit-usu-correo {
+    overflow-wrap: anywhere;
+}
+
+.lit-usu-estatus {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.lit-usu-activo { background: #e3efe0; color: #2f5a2a; }
+.lit-usu-inactivo { background: #e9ecef; color: var(--lit-gris-oscuro); }
+
+.lit-usu-vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    text-align: center;
+}
+
+.lit-usu-vacio-nota {
+    font-size: .8rem;
+}
+
+@media (max-width: 600px) {
+    .lit-usu-fila {
+        grid-template-columns: 1fr 1fr;
+        row-gap: .3rem;
+    }
+}
+
+.lit-usu-fila.lit-usu-fila-modificar {
+    grid-template-columns: 1fr 1.6fr .8fr 7rem;
+}
+
+.lit-usu-fila .ui-button.lit-usu-boton {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    font-size: .8rem;
+}
+
+#frmModificarUsuario .lit-campos-usuario {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+#frmModificarUsuario .ui-password,
+#frmModificarUsuario .ui-password input {
+    width: 100%;
+}
+
+#frmModificarUsuario .lit-usu-resumen {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    column-gap: 1rem;
+}
+
+#frmModificarUsuario .lit-confirmacion .ui-button.lit-usu-volver {
+    width: 100%;
+    margin-top: 18px;
+}
+
+.lit-usu-fila.lit-usu-fila-estatus {
+    grid-template-columns: 1fr 1.5fr .8fr 5.5rem 7rem;
+}
+
+body .ui-button.lit-boton.lit-usu-boton-reactivar {
+    background: #2f7a3a;
+    color: #ffffff;
+}
+
+#frmDesactivarUsuario .lit-aviso-tipo {
+    width: 100%;
+    box-sizing: border-box;
+}
