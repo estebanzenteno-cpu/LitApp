@@ -36,6 +36,8 @@
                 <div><strong>Fecha:</strong> <h:outputText value="#{pedidoUI.fecha(pedidoUI.pedidoRegistrado)}"/></div>
                 <div><strong>Tipo:</strong> <h:outputText value="#{pedidoUI.pedidoRegistrado.tipoTrabajo}"/></div>
             </div>
+            <p:commandButton value="Agregar productos" action="#{navegacionUI.abrirProductos(pedidoUI.pedidoRegistrado)}"
+                             process="@this" update=":contenido :titulo :frmRegresar :msgs" styleClass="lit-boton"/>
             <p:commandButton value="Registrar otro pedido" action="#{pedidoUI.prepararRegistro}"
                              process="@this" update="@form" styleClass="lit-boton"/>
         </h:panelGroup>

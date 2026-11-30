@@ -1,0 +1,43 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
+    <h:form id="frmProductosPedido" styleClass="lit-us2">
+        <h2>Detalle del pedido · #{pedidoUI.folio(detalleProductosUI.pedido)}</h2>
+        <h:panelGroup rendered="#{not detalleProductosUI.formulario}" layout="block">
+            <div class="lit-us2-cabecera">
+                <p:inputText value="#{detalleProductosUI.tipoTrabajo}" maxlength="50" placeholder="Tipo de trabajo*" styleClass="lit-input" aria-label="Tipo de trabajo"/>
+                <p:commandButton value="Agregar producto" action="#{detalleProductosUI.agregar}" process="@form" update="@form" styleClass="lit-us2-boton"/>
+            </div>
+            <div class="lit-us2-tabla">
+                <div class="lit-us2-fila lit-us2-titulos"><span>Producto</span><span>Cantidad</span><span>Precio unit.</span><span>Subtotal</span><span>Acciones</span></div>
+                <ui:repeat value="#{detalleProductosUI.lineas}" var="linea">
+                    <div class="lit-us2-fila"><span>#{linea.producto.nombre}</span><span>#{linea.cantidad}</span>
+                        <h:outputText value="#{linea.precioUnitario}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText>
+                        <h:outputText value="#{detalleProductosUI.subtotal(linea)}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText>
+                        <span class="lit-us2-fila-acciones"><p:commandButton value="Editar" action="#{detalleProductosUI.editar(linea)}" process="@form" update="@form" styleClass="lit-us2-boton"/>
+                        <p:commandButton value="Quitar" action="#{detalleProductosUI.quitar(linea)}" process="@form" update="@form" styleClass="lit-us2-quitar"/></span>
+                    </div>
+                </ui:repeat>
+                <h:panelGroup rendered="#{empty detalleProductosUI.lineas}" layout="block" styleClass="lit-us2-vacio">Todavía no hay productos en el pedido.</h:panelGroup>
+            </div>
+            <div class="lit-us2-total"><strong>Total del pedido</strong><h:outputText value="#{detalleProductosUI.total}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></div>
+            <h:panelGroup rendered="#{not empty detalleProductosUI.aviso}" layout="block" styleClass="#{detalleProductosUI.exito ? 'lit-us2-exito' : 'lit-us2-error'}" role="status"><h:outputText value="#{detalleProductosUI.aviso}"/></h:panelGroup>
+            <p:commandButton value="Guardar detalle" action="#{detalleProductosUI.guardar}" process="@form" update="@form :msgs" styleClass="lit-us2-boton lit-us2-guardar"/>
+        </h:panelGroup>
+        <h:panelGroup rendered="#{detalleProductosUI.formulario}" layout="block" styleClass="lit-us2-form">
+            <h3>#{detalleProductosUI.editando ? 'Editar producto' : 'Agregar producto'}</h3>
+            <p:selectOneMenu value="#{detalleProductosUI.productoId}" styleClass="lit-select" panelStyleClass="lit-select-panel" ariaLabel="Producto">
+                <f:selectItem itemLabel="Selecciona un producto" itemValue="#{null}" noSelectionOption="true"/>
+                <f:selectItems value="#{detalleProductosUI.catalogo}" var="p" itemLabel="#{p.nombre}" itemValue="#{p.idProducto}"/>
+                <p:ajax process="@this" update="precio subtotal"/>
+            </p:selectOneMenu>
+            <h:panelGroup rendered="#{empty detalleProductosUI.catalogo}" layout="block">No hay productos activos en el catálogo.</h:panelGroup>
+            <p:inputText value="#{detalleProductosUI.cantidad}" placeholder="Cantidad*" styleClass="lit-input #{detalleProductosUI.cantidadInvalida ? 'lit-us2-invalido' : ''}" aria-label="Cantidad"><p:ajax event="keyup" process="@this" update="subtotal"/></p:inputText>
+            <h:panelGroup rendered="#{not detalleProductosUI.cantidadInvalida}" layout="block">Ingresa una cantidad entera mayor que cero.</h:panelGroup>
+            <h:panelGroup rendered="#{not empty detalleProductosUI.aviso}" layout="block" styleClass="lit-us2-error"><h:outputText value="#{detalleProductosUI.aviso}"/></h:panelGroup>
+            <div class="lit-us2-precios"><h:panelGroup id="precio">Precio unitario: <h:outputText value="#{detalleProductosUI.precioSeleccionado}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></h:panelGroup>
+                <h:panelGroup id="subtotal">Subtotal: <h:outputText value="#{detalleProductosUI.subtotalSeleccionado}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></h:panelGroup></div>
+            <div class="lit-us2-form-acciones"><p:commandButton value="#{detalleProductosUI.editando ? 'Guardar cambios' : 'Agregar producto'}" action="#{detalleProductosUI.confirmarLinea}" process="@form" update="@form" styleClass="lit-us2-boton"/>
+                <p:commandButton value="Cancelar" action="#{detalleProductosUI.cancelarFormulario}" process="@this" update="@form" styleClass="lit-us2-boton"/></div>
+        </h:panelGroup>
+    </h:form>
+</ui:composition>

@@ -101,6 +101,10 @@
                 </div>
             </div>
 
+            <p:commandButton value="Agregar productos" action="#{navegacionUI.abrirProductos(pedidoUI.pedidoDetalle)}"
+                             process="@this" update=":contenido :titulo :frmRegresar :msgs"
+                             styleClass="lit-boton lit-ped-volver"/>
+
             <p:commandButton value="Volver a la lista" action="#{pedidoUI.volverALista}"
                              process="@this" update="@form :msgs" styleClass="lit-boton lit-ped-volver"/>
         </h:panelGroup>

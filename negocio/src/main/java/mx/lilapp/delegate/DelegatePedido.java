@@ -21,6 +21,11 @@ public class DelegatePedido {
         return ServiceLocator.getInstancePedidoDAO().buscarConDetalles(idPedido);
     }
 
+    public void guardarDetalle(Integer id, String tipo, List<mx.lilapp.entity.DetallePedido> lineas,
+                               List<mx.lilapp.entity.DetallePedido> originales) {
+        ServiceLocator.getInstancePedidoDAO().guardarDetalle(id, tipo, lineas, originales);
+    }
+
     public void cambiarEstatus(Integer idPedido, EstatusPedido estatus) {
         ServiceLocator.getInstancePedidoDAO().cambiarEstatus(idPedido, estatus);
     }

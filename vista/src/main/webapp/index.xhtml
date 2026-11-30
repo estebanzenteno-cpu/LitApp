@@ -411,6 +411,10 @@
                 <ui:include src="/WEB-INF/pedidos/modificar.xhtml"/>
             </h:panelGroup>
 
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'productos-pedido'}">
+                <ui:include src="/WEB-INF/pedidos/productos.xhtml"/>
+            </h:panelGroup>
+
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consultar-pedido'}">
                 <ui:include src="/WEB-INF/pedidos/consulta.xhtml"/>
             </h:panelGroup>

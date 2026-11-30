@@ -63,6 +63,17 @@ public class FacadePedido {
         return pedido;
     }
 
+    public void guardarDetalle(Integer id, String tipo, List<mx.lilapp.entity.DetallePedido> lineas,
+                               List<mx.lilapp.entity.DetallePedido> originales, boolean usuarioInterno) {
+        if (!usuarioInterno) throw new NegocioException("No tienes permiso para agregar productos.");
+        if (id == null) throw new NegocioException(MSG_PEDIDO_NO_EXISTE);
+        try {
+            delegatePedido.guardarDetalle(id, tipo, lineas, originales);
+        } catch (IllegalArgumentException e) {
+            throw new NegocioException(e.getMessage());
+        }
+    }
+
     public List<Producto> listarProductosActivos() { return delegatePedido.listarProductosActivos(); }
 
     public void modificarPedido(Integer idPedido, String tipoTrabajo, EstatusPedido estatus,

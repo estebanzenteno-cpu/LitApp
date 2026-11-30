@@ -50,6 +50,69 @@ public class PedidoDAO extends AbstractDAO<Pedido> {
         }
     }
 
+    /** Guarda las líneas y el total juntos, comprobando el estado actual del pedido. */
+    public void guardarDetalle(Integer idPedido, String tipoTrabajo, List<mx.lilapp.entity.DetallePedido> lineas,
+                               List<mx.lilapp.entity.DetallePedido> originales) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            em.getTransaction().begin();
+            Pedido pedido = em.find(Pedido.class, idPedido, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if (pedido == null) throw new IllegalArgumentException("El pedido ya no existe.");
+            if (pedido.getEstatus() == EstatusPedido.cancelado || pedido.getEstatus() == EstatusPedido.entregado)
+                throw new IllegalArgumentException("No se pueden modificar productos de un pedido cancelado o entregado.");
+            if (tipoTrabajo == null || tipoTrabajo.isBlank() || tipoTrabajo.strip().length() > 50 || lineas == null || lineas.isEmpty())
+                throw new IllegalArgumentException("Selecciona el tipo de trabajo y agrega al menos un producto.");
+            Map<Integer, mx.lilapp.entity.DetallePedido> actuales = new HashMap<>();
+            for (mx.lilapp.entity.DetallePedido d : pedido.getDetalles()) actuales.put(d.getIdDetallePedido(), d);
+            if (originales == null || actuales.size() != originales.size())
+                throw new IllegalArgumentException("El detalle cambió. Vuelve a abrir el pedido.");
+            for (mx.lilapp.entity.DetallePedido original : originales) {
+                mx.lilapp.entity.DetallePedido actual = actuales.get(original.getIdDetallePedido());
+                if (actual == null || !actual.getProducto().getIdProducto().equals(original.getProducto().getIdProducto())
+                        || !actual.getCantidad().equals(original.getCantidad())
+                        || actual.getPrecioUnitario().compareTo(original.getPrecioUnitario()) != 0)
+                    throw new IllegalArgumentException("El detalle cambió. Vuelve a abrir el pedido.");
+            }
+            java.util.Set<Integer> usados = new java.util.HashSet<>();
+            java.util.Set<Integer> productosUsados = new java.util.HashSet<>();
+            BigDecimal total = BigDecimal.ZERO;
+            for (mx.lilapp.entity.DetallePedido entrada : lineas) {
+                if (entrada.getProducto() == null || entrada.getProducto().getIdProducto() == null
+                        || !productosUsados.add(entrada.getProducto().getIdProducto())
+                        || entrada.getCantidad() == null || entrada.getCantidad() < 1 || entrada.getCantidad() > 100000)
+                    throw new IllegalArgumentException("Selecciona productos diferentes y una cantidad entera mayor que cero.");
+                Producto producto = em.find(Producto.class, entrada.getProducto().getIdProducto());
+                if (producto == null || producto.getEstatus() != Estatus.activo)
+                    throw new IllegalArgumentException("Uno de los productos ya no está disponible.");
+                mx.lilapp.entity.DetallePedido detalle;
+                if (entrada.getIdDetallePedido() == null) {
+                    detalle = new mx.lilapp.entity.DetallePedido();
+                    detalle.setPedido(pedido);
+                    detalle.setProducto(producto);
+                    detalle.setPrecioUnitario(producto.getPrecio());
+                    pedido.getDetalles().add(detalle);
+                } else {
+                    detalle = actuales.get(entrada.getIdDetallePedido());
+                    if (detalle == null || !usados.add(detalle.getIdDetallePedido()))
+                        throw new IllegalArgumentException("Una línea del pedido ya no existe.");
+                    if (!detalle.getProducto().getIdProducto().equals(producto.getIdProducto())) {
+                        detalle.setProducto(producto);
+                        detalle.setPrecioUnitario(producto.getPrecio());
+                    }
+                }
+                detalle.setCantidad(entrada.getCantidad());
+                total = total.add(detalle.getPrecioUnitario().multiply(BigDecimal.valueOf(detalle.getCantidad())));
+            }
+            pedido.getDetalles().removeIf(d -> d.getIdDetallePedido() != null && !usados.contains(d.getIdDetallePedido()));
+            pedido.setTipoTrabajo(tipoTrabajo.strip());
+            pedido.setTotal(total);
+            em.getTransaction().commit();
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally { em.close(); }
+    }
+
     public void cambiarEstatus(Integer idPedido, EstatusPedido estatus) {
         EntityManager em = HibernateUtil.nuevoEntityManager();
         try {

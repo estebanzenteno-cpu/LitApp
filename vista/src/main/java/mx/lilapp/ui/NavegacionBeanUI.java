@@ -35,6 +35,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String ELIMINAR_TIPO = "eliminar-tipo";
     public static final String MODULO_PEDIDOS = "modulo-pedidos";
     public static final String REGISTRAR_PEDIDO = "registrar-pedido";
+    public static final String PRODUCTOS_PEDIDO = "productos-pedido";
     public static final String CONSULTAR_PEDIDO = "consultar-pedido";
     public static final String ELIMINAR_PEDIDO = "eliminar-pedido";
     public static final String MODIFICAR_PEDIDO = "modificar-pedido";
@@ -75,6 +76,9 @@ public class NavegacionBeanUI implements Serializable {
 
     @Inject
     private PedidoBeanUI pedidoUI;
+
+    @Inject
+    private DetalleProductosBeanUI detalleProductosUI;
 
     @Inject
     private ModificarPedidoBeanUI modificarPedidoUI;
@@ -127,6 +131,11 @@ public class NavegacionBeanUI implements Serializable {
         pagina = destino;
     }
 
+    public void abrirProductos(mx.lilapp.entity.Pedido pedido) {
+        detalleProductosUI.abrir(pedido);
+        if (detalleProductosUI.isAbierto()) pagina = PRODUCTOS_PEDIDO;
+    }
+
     private boolean esArchivo(String destino) {
         return SUBIR_ARCHIVO.equals(destino) || CONSULTAR_ARCHIVO.equals(destino)
                 || MODIFICAR_ARCHIVO.equals(destino) || ELIMINAR_ARCHIVO.equals(destino);
@@ -146,7 +155,11 @@ public class NavegacionBeanUI implements Serializable {
 
     /** Regresa a la lista si se esta editando un cliente, o al menu principal en otro caso. */
     public void regresar() {
-        if (MODIFICAR_PROVEEDOR.equals(pagina) && proveedorUI.getProveedorEdicion() != null) {
+        if (PRODUCTOS_PEDIDO.equals(pagina)) {
+            detalleProductosUI.cerrar();
+            pedidoUI.cargarPedidos();
+            pagina = CONSULTAR_PEDIDO;
+        } else if (MODIFICAR_PROVEEDOR.equals(pagina) && proveedorUI.getProveedorEdicion() != null) {
             proveedorUI.cancelarEdicion();
         } else if (CONSULTAR_PEDIDO.equals(pagina) && pedidoUI.isEnDetalle()) {
             pedidoUI.volverALista();
@@ -193,6 +206,7 @@ public class NavegacionBeanUI implements Serializable {
             case MODIFICAR_TIPO:
             case ELIMINAR_TIPO:
                 return MODULO_TIPOS;
+            case PRODUCTOS_PEDIDO:
             case REGISTRAR_PEDIDO:
             case CONSULTAR_PEDIDO:
             case ELIMINAR_PEDIDO:
@@ -257,6 +271,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "ELIMINAR TIPO DE PRODUCTO";
             case MODULO_PEDIDOS:
                 return "PEDIDOS";
+            case PRODUCTOS_PEDIDO:
+                return "PRODUCTOS DEL PEDIDO";
             case REGISTRAR_PEDIDO:
                 return "REGISTRAR PEDIDO";
             case CONSULTAR_PEDIDO:
