@@ -42,7 +42,8 @@ public class LoginBeanUI {
         FacesContext ctx = FacesContext.getCurrentInstance();
         HttpServletRequest request = (HttpServletRequest) ctx.getExternalContext().getRequest();
         request.getSession().setAttribute(ROL_SESION, rol);
-        request.getSession().setAttribute(USUARIO_SESION, usuario.strip());
+        String nombreSesion = ServiceFacadeLocator.getInstanceFacadeUsuario().obtenerNombreUsuario(usuario.strip());
+        request.getSession().setAttribute(USUARIO_SESION, nombreSesion);
         request.changeSessionId();
         ctx.getExternalContext().getFlash().setKeepMessages(true);
         ctx.addMessage(null, new FacesMessage("Inicio de sesión exitoso."));

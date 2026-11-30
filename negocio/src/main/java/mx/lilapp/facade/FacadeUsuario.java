@@ -62,6 +62,10 @@ public class FacadeUsuario {
         return delegateUsuario.autenticar(nombre, clave);
     }
 
+    public String obtenerNombreUsuario(String usuarioOCorreo) {
+        return delegateUsuario.obtenerNombreUsuario(usuarioOCorreo);
+    }
+
     /** Registra un usuario interno (gerente o empleado) con la contraseña encriptada. */
     public Usuario registrarUsuario(Usuario usuario) {
         Map<String, String> errores = validarDatos(usuario);

@@ -100,6 +100,15 @@ public class DelegateUsuario {
         return ServiceLocator.getInstanceUsuarioDAO().findByCorreo(correo) != null;
     }
 
+    public String obtenerNombreUsuario(String usuarioOCorreo) {
+        UsuarioDAO dao = ServiceLocator.getInstanceUsuarioDAO();
+        Usuario usuario = dao.findByNombreUsuario(usuarioOCorreo);
+        if (usuario == null) {
+            usuario = dao.findByCorreo(usuarioOCorreo);
+        }
+        return usuario == null ? usuarioOCorreo : usuario.getNombreUsuario();
+    }
+
     public RolAcceso autenticar(String nombre, char[] clave) {
         if (nombre == null || nombre.isBlank() || clave == null || clave.length == 0) {
             return null;
