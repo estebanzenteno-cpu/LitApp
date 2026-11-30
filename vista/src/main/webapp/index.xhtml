@@ -337,6 +337,11 @@
                         </span>
                         <span class="tarjeta-texto">CONSULTAR PAGOS</span>
                     </p:commandLink>
+                    <p:commandLink action="#{navegacionUI.ir('cancelar-pago')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta" rendered="#{loginUI.gerente}">
+                        <span class="tarjeta-icono"><svg viewBox="0 0 100 80" aria-hidden="true"><rect x="14" y="20" width="72" height="42" rx="6"/><path d="M38 31l24 21M62 31L38 52" class="contorno"/></svg></span>
+                        <span class="tarjeta-texto">CANCELAR PAGO</span>
+                    </p:commandLink>
                 </nav>
 
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-tipos'}">
@@ -484,6 +489,10 @@
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'consultar-pagos'}">
                 <ui:include src="/WEB-INF/pagos/consulta.xhtml"/>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'cancelar-pago' and loginUI.gerente}">
+                <ui:include src="/WEB-INF/pagos/cancelar.xhtml"/>
             </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'eliminar-tipo'}">
