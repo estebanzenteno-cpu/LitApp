@@ -1,0 +1,93 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmUsuario" styleClass="lit-form lit-form-usuario">
+
+        <h:panelGroup rendered="#{not usuarioUI.registroExitoso}" layout="block" styleClass="lit-campos-usuario">
+
+            <div class="lit-fila lit-fila-usuario">
+                <div class="lit-campo-usuario">
+                    <label for="frmUsuario:nombreUsuario" class="lit-etiqueta-usuario">Nombre de usuario*</label>
+                    <p:inputText id="nombreUsuario" value="#{usuarioUI.usuarioNuevo.nombreUsuario}" maxlength="50"
+                                 autocomplete="off"
+                                 styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['nombreUsuario'] ? 'lit-input-error' : ''}"/>
+                    <h:outputText value="#{usuarioUI.errores['nombreUsuario']}" styleClass="lit-error-campo"
+                                  rendered="#{not empty usuarioUI.errores['nombreUsuario']}"/>
+                </div>
+                <div class="lit-campo-usuario">
+                    <label for="frmUsuario:correo" class="lit-etiqueta-usuario">Correo*</label>
+                    <p:inputText id="correo" type="email" value="#{usuarioUI.usuarioNuevo.correo}" maxlength="150"
+                                 autocomplete="off"
+                                 styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['correo'] ? 'lit-input-error' : ''}"/>
+                    <h:outputText value="#{usuarioUI.errores['correo']}" styleClass="lit-error-campo"
+                                  rendered="#{not empty usuarioUI.errores['correo']}"/>
+                </div>
+            </div>
+
+            <div class="lit-fila lit-fila-usuario">
+                <div class="lit-campo-usuario">
+                    <label for="frmUsuario:telefono" class="lit-etiqueta-usuario">Teléfono*</label>
+                    <p:inputText id="telefono" value="#{usuarioUI.usuarioNuevo.telefono}" maxlength="10"
+                                 autocomplete="off"
+                                 styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['telefono'] ? 'lit-input-error' : ''}"/>
+                    <p:keyFilter for="telefono" mask="pint"/>
+                    <h:outputText value="#{usuarioUI.errores['telefono']}" styleClass="lit-error-campo"
+                                  rendered="#{not empty usuarioUI.errores['telefono']}"/>
+                </div>
+                <div class="lit-campo-usuario">
+                    <label for="frmUsuario:rol" class="lit-etiqueta-usuario">Rol*</label>
+                    <p:selectOneMenu id="rol" value="#{usuarioUI.idRol}"
+                                     styleClass="lit-select #{not empty usuarioUI.errores['rol'] ? 'lit-input-error' : ''}"
+                                     panelStyleClass="lit-select-panel">
+                        <f:selectItem itemLabel="Selecciona un rol" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{usuarioUI.roles}" var="r"
+                                       itemLabel="#{usuarioUI.etiquetaRol(r)}" itemValue="#{r.idRol}"/>
+                    </p:selectOneMenu>
+                    <h:outputText value="#{usuarioUI.errores['rol']}" styleClass="lit-error-campo"
+                                  rendered="#{not empty usuarioUI.errores['rol']}"/>
+                </div>
+            </div>
+
+            <div class="lit-campo-usuario">
+                <label for="frmUsuario:contrasena" class="lit-etiqueta-usuario">Contraseña*</label>
+                <p:password id="contrasena" value="#{usuarioUI.contrasena}" maxlength="128"
+                            redisplay="false" autocomplete="new-password"
+                            styleClass="lit-input lit-ancho #{not empty usuarioUI.errores['contrasena'] ? 'lit-input-error' : ''}"/>
+                <h:outputText value="Mínimo 12 caracteres." styleClass="lit-ayuda"
+                              rendered="#{empty usuarioUI.errores['contrasena']}"/>
+                <h:outputText value="#{usuarioUI.errores['contrasena']}" styleClass="lit-error-campo"
+                              rendered="#{not empty usuarioUI.errores['contrasena']}"/>
+            </div>
+
+            <div class="lit-acciones">
+                <p:commandButton value="Guardar" action="#{usuarioUI.registrarUsuario}"
+                                 process="@form" update="@form :msgs" styleClass="lit-boton"/>
+                <p:commandButton value="Limpiar formulario" action="#{usuarioUI.limpiarFormulario}"
+                                 process="@this" update="@form" styleClass="lit-boton lit-boton-chico">
+                    <p:resetInput target="@form"/>
+                </p:commandButton>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{usuarioUI.registroExitoso}" layout="block" styleClass="lit-confirmacion">
+            <i class="pi pi-check-circle lit-confirmacion-icono"></i>
+            <h2 class="lit-confirmacion-titulo">Usuario registrado con éxito</h2>
+            <div class="lit-resumen">
+                <strong>Usuario:</strong>
+                <h:outputText value="#{usuarioUI.usuarioRegistrado.nombreUsuario}"/>
+                <strong>Correo:</strong>
+                <h:outputText value="#{usuarioUI.usuarioRegistrado.correo}"/>
+                <strong>Rol:</strong>
+                <h:outputText value="#{usuarioUI.rolRegistrado}"/>
+                <strong>Estatus:</strong>
+                <h:outputText value="#{usuarioUI.estatusRegistrado}"/>
+            </div>
+            <p:commandButton value="Registrar otro usuario" action="#{usuarioUI.limpiarFormulario}"
+                             process="@this" update="@form" styleClass="lit-boton"/>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>

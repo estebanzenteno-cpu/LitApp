@@ -1,0 +1,117 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmRegistrarPago" styleClass="lit-ped">
+
+        <!-- Lista de pedidos -->
+        <h:panelGroup rendered="#{not pagoUI.enFormulario}" layout="block">
+            <h:panelGroup layout="block" styleClass="lit-cot-aviso-error" rendered="#{not empty pagoUI.mensajeError}">
+                <h:outputText value="#{pagoUI.mensajeError}"/>
+            </h:panelGroup>
+
+            <div class="lit-ped-encabezado">
+                <span class="lit-ped-subtitulo">Elige el pedido al que se le registrará el pago</span>
+            </div>
+
+            <h:panelGroup rendered="#{not empty pagoUI.pedidos}" layout="block" styleClass="lit-ped-tabla">
+                <div class="lit-ped-fila lit-ped-fila-eliminar lit-ped-titulos">
+                    <span>Folio</span><span>Cliente</span><span>Fecha</span><span>Total</span>
+                    <span>Estatus</span><span></span>
+                </div>
+                <ui:repeat value="#{pagoUI.pedidos}" var="ped">
+                    <div class="lit-ped-fila lit-ped-fila-eliminar">
+                        <span class="lit-ped-folio">#{pedidoUI.folio(ped)}</span>
+                        <span>#{pedidoUI.nombreCliente(ped)}</span>
+                        <span>#{pedidoUI.fecha(ped)}</span>
+                        <span>
+                            <h:outputText value="#{ped.total}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText>
+                        </span>
+                        <span>
+                            <h:outputText value="#{pedidoUI.textoEstatus(ped.estatus)}"
+                                          styleClass="lit-ped-estatus lit-ped-#{ped.estatus}"/>
+                        </span>
+                        <p:commandButton value="Registrar pago" action="#{pagoUI.cargarPedido(ped.idPedido)}"
+                                         process="@this" update="@form" styleClass="lit-boton lit-ped-boton"/>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{empty pagoUI.pedidos and empty pagoUI.mensajeError}" layout="block"
+                          styleClass="lit-ped-vacio">
+                <strong><h:outputText value="No hay pedidos registrados."/></strong>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <!-- Formulario de pago -->
+        <h:panelGroup rendered="#{pagoUI.enFormulario}" layout="block">
+            <p class="lit-pag-ruta">#{pedidoUI.folio(pagoUI.pedido)} · Registro de pagos</p>
+
+            <div class="lit-cot-contenido">
+                <section class="lit-cot-tarjeta lit-cot-formulario">
+                    <h2>Datos del pago</h2>
+
+                    <h:panelGroup layout="block" styleClass="lit-cot-aviso-error"
+                                  rendered="#{not empty pagoUI.mensajeError}">
+                        <h:outputText value="#{pagoUI.mensajeError}"/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="lit-pag-aviso-exito"
+                                  rendered="#{not empty pagoUI.mensajeExito}">
+                        <h:outputText value="#{pagoUI.mensajeExito}"/>
+                    </h:panelGroup>
+
+                    <div class="lit-cot-campo">
+                        <label for="frmRegistrarPago:monto">Monto *</label>
+                        <p:inputText id="monto" value="#{pagoUI.monto}" maxlength="12" placeholder="0.00"
+                                     styleClass="lit-cot-input #{empty pagoUI.errores.monto ? '' : 'lit-cot-invalido'}"/>
+                        <h:outputText value="#{pagoUI.errores.monto}" styleClass="lit-cot-error"
+                                      rendered="#{not empty pagoUI.errores.monto}"/>
+                    </div>
+
+                    <div class="lit-cot-fila">
+                        <div class="lit-cot-campo">
+                            <label>Método de pago *</label>
+                            <p:selectOneMenu id="metodoPago" value="#{pagoUI.metodoPago}"
+                                             styleClass="lit-cot-select #{empty pagoUI.errores.metodoPago ? '' : 'lit-cot-invalido'}">
+                                <f:selectItem itemLabel="Selecciona un método" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{pagoUI.metodos}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="#{pagoUI.errores.metodoPago}" styleClass="lit-cot-error"
+                                          rendered="#{not empty pagoUI.errores.metodoPago}"/>
+                        </div>
+                        <div class="lit-cot-campo">
+                            <label>Tipo de pago *</label>
+                            <p:selectOneMenu id="tipoPago" value="#{pagoUI.tipoPago}"
+                                             styleClass="lit-cot-select #{empty pagoUI.errores.tipoPago ? '' : 'lit-cot-invalido'}">
+                                <f:selectItem itemLabel="Selecciona un tipo" itemValue="#{null}" noSelectionOption="true"/>
+                                <f:selectItems value="#{pagoUI.tipos}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="#{pagoUI.errores.tipoPago}" styleClass="lit-cot-error"
+                                          rendered="#{not empty pagoUI.errores.tipoPago}"/>
+                        </div>
+                    </div>
+
+                    <p class="lit-pag-nota">La fecha y el usuario que registra se guardan automáticamente.</p>
+
+                    <div class="lit-cot-acciones">
+                        <p:commandButton value="Regresar" action="#{pagoUI.regresar}"
+                                         process="@this" update="@form" styleClass="lit-cot-boton"/>
+                        <p:commandButton value="Registrar pago" action="#{pagoUI.registrarPago}"
+                                         process="@form" update="@form"
+                                         styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                    </div>
+                </section>
+
+                <ui:include src="/WEB-INF/pagos/resumen.xhtml">
+                    <ui:param name="datos" value="#{pagoUI}"/>
+                    <ui:param name="registro" value="#{true}"/>
+                </ui:include>
+            </div>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>

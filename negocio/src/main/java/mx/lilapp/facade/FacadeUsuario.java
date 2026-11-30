@@ -1,14 +1,50 @@
 package mx.lilapp.facade;
 
+import mx.lilapp.delegate.DelegateRol;
 import mx.lilapp.delegate.DelegateUsuario;
+import mx.lilapp.entity.Estatus;
+import mx.lilapp.entity.Rol;
 import mx.lilapp.entity.Usuario;
+import mx.lilapp.exception.NegocioException;
+import mx.lilapp.seguridad.Contrasenas;
 import mx.lilapp.seguridad.RolAcceso;
 
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 public class FacadeUsuario {
 
+    public static final String CAMPO_NOMBRE = "nombreUsuario";
+    public static final String CAMPO_CORREO = "correo";
+    public static final String CAMPO_TELEFONO = "telefono";
+    public static final String CAMPO_ROL = "rol";
+    public static final String CAMPO_CONTRASENA = "contrasena";
+
+    public static final int MIN_CONTRASENA = 12;
+
+    public static final String MSG_REGISTRO_EXITOSO = "Usuario registrado con éxito.";
+    public static final String MSG_NOMBRE_OBLIGATORIO = "El nombre de usuario es obligatorio.";
+    public static final String MSG_NOMBRE_ESPACIOS = "El nombre de usuario no puede tener espacios.";
+    public static final String MSG_NOMBRE_LARGO = "El nombre de usuario no puede tener más de 50 caracteres.";
+    public static final String MSG_NOMBRE_REPETIDO = "Ya existe un usuario registrado con ese nombre.";
+    public static final String MSG_CORREO_OBLIGATORIO = "El correo es obligatorio.";
+    public static final String MSG_CORREO_INVALIDO = "El correo no tiene un formato válido.";
+    public static final String MSG_CORREO_REPETIDO = "Ya existe un usuario registrado con ese correo.";
+    public static final String MSG_TELEFONO_INVALIDO = "El teléfono debe tener 10 dígitos.";
+    public static final String MSG_ROL_OBLIGATORIO = "Selecciona un rol para el usuario.";
+    public static final String MSG_CONTRASENA_CORTA = "La contraseña debe tener al menos 12 caracteres.";
+    public static final String MSG_SOLO_GERENTE = "Solo el gerente puede registrar usuarios.";
+    public static final String MSG_ERROR_REGISTRO = "No se pudo registrar el usuario. Inténtalo de nuevo.";
+
+    private static final Pattern CORREO = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final Pattern TELEFONO = Pattern.compile("^\\d{10}$");
+
     private final DelegateUsuario delegateUsuario = new DelegateUsuario();
+    private final DelegateRol delegateRol = new DelegateRol();
 
     public void registrar(Usuario usuario) {
         delegateUsuario.registrar(usuario);
@@ -21,6 +57,94 @@ public class FacadeUsuario {
 
     public RolAcceso autenticar(String nombre, char[] clave) {
         return delegateUsuario.autenticar(nombre, clave);
+    }
+
+    /** Registra un usuario interno (gerente o empleado) con la contraseña encriptada. */
+    public Usuario registrarUsuario(Usuario usuario) {
+        Map<String, String> errores = validarDatos(usuario);
+        if (!errores.isEmpty()) {
+            throw new NegocioException(errores.values().iterator().next());
+        }
+        validarDuplicados(usuario);
+
+        Rol rol = delegateRol.buscarPorId(usuario.getRol().getIdRol());
+        if (rol == null || !esRolInterno(rol)) {
+            throw new NegocioException(MSG_ROL_OBLIGATORIO);
+        }
+        usuario.setRol(rol);
+        usuario.setCliente(null);
+        usuario.setEstatus(Estatus.activo);
+        usuario.setContrasena(encriptarContrasena(usuario.getContrasena()));
+        delegateUsuario.guardar(usuario);
+        return usuario;
+    }
+
+    /** Revisa los campos del formulario y devuelve los errores por campo (vacío si todo está bien). */
+    public Map<String, String> validarDatos(Usuario usuario) {
+        Map<String, String> errores = new LinkedHashMap<>();
+
+        String nombre = usuario.getNombreUsuario() == null ? "" : usuario.getNombreUsuario().strip();
+        usuario.setNombreUsuario(nombre);
+        if (nombre.isEmpty()) {
+            errores.put(CAMPO_NOMBRE, MSG_NOMBRE_OBLIGATORIO);
+        } else if (nombre.chars().anyMatch(Character::isWhitespace)) {
+            errores.put(CAMPO_NOMBRE, MSG_NOMBRE_ESPACIOS);
+        } else if (nombre.length() > 50) {
+            errores.put(CAMPO_NOMBRE, MSG_NOMBRE_LARGO);
+        }
+
+        String correo = usuario.getCorreo() == null ? "" : usuario.getCorreo().strip().toLowerCase(Locale.ROOT);
+        usuario.setCorreo(correo);
+        if (correo.isEmpty()) {
+            errores.put(CAMPO_CORREO, MSG_CORREO_OBLIGATORIO);
+        } else if (correo.length() > 150 || !CORREO.matcher(correo).matches()) {
+            errores.put(CAMPO_CORREO, MSG_CORREO_INVALIDO);
+        }
+
+        String telefono = usuario.getTelefono() == null ? "" : usuario.getTelefono().strip();
+        usuario.setTelefono(telefono);
+        if (!TELEFONO.matcher(telefono).matches()) {
+            errores.put(CAMPO_TELEFONO, MSG_TELEFONO_INVALIDO);
+        }
+
+        if (usuario.getRol() == null || usuario.getRol().getIdRol() == null || !esRolInterno(usuario.getRol())) {
+            errores.put(CAMPO_ROL, MSG_ROL_OBLIGATORIO);
+        }
+
+        if (usuario.getContrasena() == null || usuario.getContrasena().length() < MIN_CONTRASENA) {
+            errores.put(CAMPO_CONTRASENA, MSG_CONTRASENA_CORTA);
+        }
+        return errores;
+    }
+
+    /** Lanza un error si el nombre de usuario o el correo ya están registrados. */
+    public void validarDuplicados(Usuario usuario) {
+        if (delegateUsuario.existeNombreUsuario(usuario.getNombreUsuario())) {
+            throw new NegocioException(MSG_NOMBRE_REPETIDO);
+        }
+        if (delegateUsuario.existeCorreo(usuario.getCorreo())) {
+            throw new NegocioException(MSG_CORREO_REPETIDO);
+        }
+    }
+
+    /** Convierte la contraseña en un hash PBKDF2 y limpia la copia en memoria. */
+    public String encriptarContrasena(String contrasena) {
+        char[] clave = contrasena.toCharArray();
+        try {
+            return Contrasenas.generarHash(clave);
+        } finally {
+            Arrays.fill(clave, '\0');
+        }
+    }
+
+    /** Roles que el gerente puede asignar desde el registro de usuarios. */
+    public List<Rol> listarRolesInternos() {
+        return delegateRol.listar().stream().filter(this::esRolInterno).toList();
+    }
+
+    private boolean esRolInterno(Rol rol) {
+        String nombre = rol.getNombreRol() == null ? "" : rol.getNombreRol().strip().toLowerCase(Locale.ROOT);
+        return "gerente".equals(nombre) || "empleado".equals(nombre);
     }
 
     /** Registra un usuario nuevo. */

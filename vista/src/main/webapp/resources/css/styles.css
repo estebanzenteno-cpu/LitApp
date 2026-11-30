@@ -2378,3 +2378,88 @@ body .lit-ped-registro .lit-ped-registro-acciones .ui-button.lit-boton { width: 
 .lit-ped-registro-resumen div { display: grid; grid-template-columns: 90px 1fr; padding: 3px 0; }
 body .lit-ped-registro-exito .ui-button.lit-boton { width: 100%; margin: 8px 0 0; font-size: .85rem; font-weight: 400; }
 @media (max-width: 480px) { .lit-ped-registro-acciones { gap: 8px; } }
+
+/* ===== Pagos de pedidos ===== */
+.lit-pag-ruta {
+    margin: 0 0 1rem;
+    color: var(--lit-gris-oscuro);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.lit-pag-pagos {
+    flex: 1 1 620px;
+}
+
+.lit-pag-fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr 1fr 1.4fr 1fr;
+    align-items: center;
+    column-gap: .75rem;
+    padding: .7rem .5rem;
+    border-bottom: 1px solid #ececec;
+    font-size: .9rem;
+}
+
+.lit-pag-titulos {
+    border-bottom: 2px solid #dcdcdc;
+    color: var(--lit-gris-oscuro);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.lit-pag-cancelado {
+    background: #fbeaec;
+}
+
+.lit-pag-cancelado .lit-pag-dato {
+    color: #9a9a9a;
+    text-decoration: line-through;
+}
+
+.lit-pag-estatus-activo { background: #e3efe0; color: #2f5a2a; }
+.lit-pag-estatus-cancelado { background: #f6dadd; color: var(--lit-rojo); }
+
+.lit-pag-aviso-exito {
+    margin-bottom: 1.25rem;
+    padding: .9rem 1.25rem;
+    border: 1px solid #4b9b42;
+    border-radius: 8px;
+    background: #e3efe0;
+    color: #2f5a2a;
+    font-weight: 600;
+    font-size: .95rem;
+}
+
+.lit-pag-nota {
+    margin: 0 0 1rem;
+    color: var(--lit-placeholder);
+    font-size: .8125rem;
+}
+
+#frmUsuario .lit-campos-usuario {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+#frmUsuario .ui-password,
+#frmUsuario .ui-password input {
+    width: 100%;
+}
+
+body .ui-selectonemenu.lit-select.lit-input-error {
+    outline: 2px solid var(--lit-rojo);
+}
+
+#frmUsuario .lit-resumen {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    column-gap: 1rem;
+}
+
+#frmUsuario .lit-confirmacion .ui-button.lit-boton {
+    width: 100%;
+    margin-top: 18px;
+}
