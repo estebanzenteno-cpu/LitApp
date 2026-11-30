@@ -1,0 +1,14 @@
+.mis-pagos { width: min(100% - 3rem, 900px); box-sizing: border-box; margin: 2rem auto; color: #1f1f1f; }
+.mis-pagos h1 { margin: 0 0 1rem; font-size: 2rem; }
+.mis-pagos > p { color: #50575a; margin: 0 0 1.5rem; }
+.mis-pagos-tarjeta, .mis-pagos-aviso { box-sizing: border-box; display: block; width: 100%; max-width: none; height: auto; background: #fff; border-radius: 10px; padding: 1.5rem; margin: 1rem 0; color: #1f1f1f; }
+.mis-pagos-tarjeta h2 { font-size: 1.2rem; margin: 0 0 1rem; }
+.mis-pagos-linea, .mis-pagos-fila { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .65rem 0; }
+.mis-pagos-linea span { color: #50575a; }
+.mis-pagos-total { border-top: 1px solid #ddd; font-weight: 700; margin-top: .5rem; padding-top: 1rem; }
+.mis-pagos-total span { color: #1f1f1f; }
+.mis-pagos-fila { border-top: 1px solid #eee; }
+.mis-pagos-aviso.vacio { border-top: 8px solid #d79b34; }
+.mis-pagos-aviso.error { border-top: 8px solid #c94c45; }
+.mis-pagos-regresar { display: inline-block; background: #fff; color: #4f535a; padding: .8rem 1rem; border-radius: 6px; text-decoration: none; margin: .5rem 0 2rem; }
+@media (max-width: 600px) { .mis-pagos { width: calc(100% - 2rem); margin: 1.5rem auto; } .mis-pagos-tarjeta, .mis-pagos-aviso { padding: 1.1rem; } .mis-pagos-fila { flex-wrap: wrap; } }

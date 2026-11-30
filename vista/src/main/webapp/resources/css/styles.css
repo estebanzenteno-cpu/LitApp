@@ -2618,3 +2618,5 @@ body .ui-button.lit-boton.lit-usu-boton-reactivar {
     .lit-recibo { position: absolute; inset: 0; max-width: none; margin: 0; }
     .lit-recibo button { display: none !important; }
 }
+
+.lit-mis-pagos-link { display: inline-block; padding: .7rem 1.1rem; margin-bottom: 1rem; background: #4b9b42; color: #fff; border-radius: 6px; font-weight: 600; text-decoration: none; }

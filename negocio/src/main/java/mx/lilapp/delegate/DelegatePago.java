@@ -32,4 +32,6 @@ public class DelegatePago {
         pago.setUsuario(usuario);
         ServiceLocator.getInstancePagoDAO().guardar(pago);
     }
+    public List<mx.lilapp.entity.Pedido> pedidosDelCliente(String nombre) { return ServiceLocator.getInstancePagoDAO().pedidosPorUsuario(nombre); }
+    public List<Pago> pagosDelCliente(String nombre) { return ServiceLocator.getInstancePagoDAO().pagosPorUsuario(nombre); }
 }

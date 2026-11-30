@@ -61,4 +61,6 @@ public class PagoHelper implements Serializable {
                 .getSessionMap().get(LoginBeanUI.USUARIO_SESION);
         return facade().registrarPago(idPedido, monto, metodoPago, tipoPago, usuario);
     }
+    public java.util.List<mx.lilapp.entity.Pedido> pedidosDelCliente(String nombre) { return facade().pedidosDelCliente(nombre); }
+    public java.util.List<mx.lilapp.entity.Pago> pagosDelCliente(String nombre) { return facade().pagosDelCliente(nombre); }
 }

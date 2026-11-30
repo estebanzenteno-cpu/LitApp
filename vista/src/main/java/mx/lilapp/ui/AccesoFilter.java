@@ -23,7 +23,8 @@ public class AccesoFilter implements Filter {
         RolAcceso rol = session == null ? null : (RolAcceso) session.getAttribute(LoginBeanUI.ROL_SESION);
         String destino = rol == null ? "/login.xhtml" : rol.esInterno() ? "/index.xhtml" : "/panel-cliente.xhtml";
         response.setHeader("Cache-Control", "no-store");
-        if (ruta.equals(destino) || (rol == null && "/crear-cuenta.xhtml".equals(ruta))) {
+        if (ruta.equals(destino) || (rol == RolAcceso.CLIENTE && "/mis-pagos.xhtml".equals(ruta))
+                || (rol == null && "/crear-cuenta.xhtml".equals(ruta))) {
             chain.doFilter(request, response);
         } else if ("partial/ajax".equals(request.getHeader("Faces-Request"))) {
             response.setContentType("text/xml;charset=UTF-8");

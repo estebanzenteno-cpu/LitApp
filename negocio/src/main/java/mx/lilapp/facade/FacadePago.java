@@ -32,6 +32,15 @@ public class FacadePago {
     private final DelegatePedido delegatePedido = new DelegatePedido();
     private final DelegatePago delegatePago = new DelegatePago();
 
+    public List<Pedido> pedidosDelCliente(String nombre) {
+        if (nombre == null || nombre.isBlank()) throw new NegocioException("Inicia sesión para consultar tus pagos.");
+        return delegatePago.pedidosDelCliente(nombre);
+    }
+    public List<Pago> pagosDelCliente(String nombre) {
+        if (nombre == null || nombre.isBlank()) throw new NegocioException("Inicia sesión para consultar tus pagos.");
+        return delegatePago.pagosDelCliente(nombre);
+    }
+
     public List<Pago> listarParaCancelar(boolean gerente) {
         if (!gerente) throw new NegocioException("Solo el gerente puede cancelar pagos.");
         return delegatePago.listarParaCancelar();

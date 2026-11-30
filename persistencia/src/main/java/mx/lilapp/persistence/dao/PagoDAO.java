@@ -56,4 +56,18 @@ public class PagoDAO extends AbstractDAO<Pago> {
             em.close();
         }
     }
+    public List<mx.lilapp.entity.Pedido> pedidosPorUsuario(String nombre) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            return em.createQuery("SELECT p FROM Pedido p WHERE p.cliente.correo IN (SELECT u.correo FROM Usuario u WHERE u.nombreUsuario = :nombre) ORDER BY p.fechaRegistro DESC", mx.lilapp.entity.Pedido.class)
+                    .setParameter("nombre", nombre).getResultList();
+        } finally { em.close(); }
+    }
+    public List<Pago> pagosPorUsuario(String nombre) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            return em.createQuery("SELECT p FROM Pago p JOIN FETCH p.pedido WHERE p.pedido.cliente.correo IN (SELECT u.correo FROM Usuario u WHERE u.nombreUsuario = :nombre) ORDER BY p.fecha DESC", Pago.class)
+                    .setParameter("nombre", nombre).getResultList();
+        } finally { em.close(); }
+    }
 }
