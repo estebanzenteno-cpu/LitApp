@@ -1,0 +1,45 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets" xmlns:p="http://primefaces.org/ui">
+    <h:outputStylesheet name="css/cancelar-pago.css"/>
+    <h:form id="frmCancelarPago" styleClass="cancelar-pago">
+        <h:panelGroup layout="block" rendered="#{cancelarPagoUI.paso eq 'lista'}">
+            <h2>Selecciona un pago</h2>
+            <p:inputText value="#{cancelarPagoUI.busqueda}" placeholder="Buscar por número de pago" styleClass="cancelar-pago-busqueda">
+                <p:ajax event="keyup" delay="300" update="lista"/>
+            </p:inputText>
+            <h:panelGroup id="lista" layout="block" styleClass="cancelar-pago-lista">
+                <h:outputText value="#{cancelarPagoUI.mensaje}" rendered="#{not empty cancelarPagoUI.mensaje}"/>
+                <h:outputText value="No hay pagos activos para cancelar." rendered="#{empty cancelarPagoUI.filtrados and empty cancelarPagoUI.mensaje}"/>
+                <ui:repeat value="#{cancelarPagoUI.filtrados}" var="pago">
+                    <div class="cancelar-pago-fila">
+                        <strong>#{cancelarPagoUI.folio(pago)}</strong>
+                        <span>#{cancelarPagoUI.fecha(pago)} · <h:outputText value="#{pago.monto}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></span>
+                        <span>ACTIVO</span>
+                        <p:commandButton value="CANCELAR" action="#{cancelarPagoUI.seleccionar(pago)}" process="@this" update="@form" styleClass="lit-boton"/>
+                    </div>
+                </ui:repeat>
+                <p>Selecciona CANCELAR para continuar.</p>
+            </h:panelGroup>
+        </h:panelGroup>
+        <h:panelGroup layout="block" rendered="#{cancelarPagoUI.paso eq 'confirmar'}">
+            <h2>Confirma la cancelación</h2>
+            <div class="cancelar-pago-confirmacion">
+                <h3>¿Confirmas la cancelación?</h3>
+                <ui:include src="/WEB-INF/pagos/cancelar-detalle.xhtml"/>
+                <div class="cancelar-pago-botones">
+                    <p:commandButton value="No" action="#{cancelarPagoUI.noConfirmar}" process="@this" update="@form" styleClass="lit-boton"/>
+                    <p:commandButton value="Sí, cancelar pago" action="#{cancelarPagoUI.confirmar}" process="@this" update="@form" styleClass="lit-boton"/>
+                </div>
+            </div>
+        </h:panelGroup>
+        <h:panelGroup layout="block" rendered="#{cancelarPagoUI.paso eq 'exito' or cancelarPagoUI.paso eq 'sinCambios' or cancelarPagoUI.paso eq 'error'}">
+            <h2>#{cancelarPagoUI.paso eq 'exito' ? 'Cancelación completada' : (cancelarPagoUI.paso eq 'error' ? 'No se pudo cancelar el pago' : 'Pagos registrados')}</h2>
+            <div class="cancelar-pago-aviso #{cancelarPagoUI.paso eq 'error' ? 'cancelar-pago-error' : ''}" role="status">
+                <strong>#{cancelarPagoUI.paso eq 'exito' ? 'Pago cancelado con éxito.' : (cancelarPagoUI.paso eq 'error' ? cancelarPagoUI.mensaje : 'Cancelación no realizada.')}</strong>
+                <span>#{cancelarPagoUI.paso eq 'exito' ? 'El estado del pago se actualizó a CANCELADO.' : (cancelarPagoUI.paso eq 'error' ? 'Verifica el estado del pago e inténtalo más tarde.' : 'El pago permanece sin cambios.')}</span>
+            </div>
+            <ui:include src="/WEB-INF/pagos/cancelar-detalle.xhtml"/>
+            <div class="cancelar-pago-botones"><p:commandButton value="Volver a pagos" action="#{cancelarPagoUI.cargar}" process="@this" update="@form" styleClass="lit-boton"/></div>
+        </h:panelGroup>
+    </h:form>
+</ui:composition>
