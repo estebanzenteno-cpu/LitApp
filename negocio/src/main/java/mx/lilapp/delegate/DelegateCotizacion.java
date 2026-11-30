@@ -35,4 +35,11 @@ public class DelegateCotizacion {
         cotizacion.setCliente(cliente);
         ServiceLocator.getInstanceCotizacionDAO().guardar(cotizacion);
     }
+    public mx.lilapp.entity.Pedido solicitarPedido(Cotizacion cotizacion, String nombreUsuario) {
+        Usuario usuario = nombreUsuario == null ? null : ServiceLocator.getInstanceUsuarioDAO().findByNombreUsuario(nombreUsuario);
+        Cliente cliente = usuario == null || usuario.getCorreo() == null ? null : ServiceLocator.getInstanceClienteDAO().findByCorreo(usuario.getCorreo());
+        if (cliente == null) throw new NegocioException("No se pudo identificar al cliente que cotiza");
+        cotizacion.setCliente(cliente);
+        return ServiceLocator.getInstanceCotizacionDAO().crearPedido(cotizacion);
+    }
 }

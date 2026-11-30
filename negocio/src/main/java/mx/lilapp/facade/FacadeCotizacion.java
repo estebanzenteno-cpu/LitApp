@@ -153,6 +153,25 @@ public class FacadeCotizacion {
         delegateCotizacion.guardar(cotizacion, nombreUsuario);
     }
 
+    public mx.lilapp.entity.Pedido solicitarPedido(Cotizacion cotizacion, String nombreUsuario) {
+        validarParaSolicitud(cotizacion);
+        return delegateCotizacion.solicitarPedido(cotizacion, nombreUsuario);
+    }
+
+    private void validarParaSolicitud(Cotizacion cotizacion) {
+        if (cotizacion == null || cotizacion.getDetalles().isEmpty())
+            throw new NegocioException("Agrega al menos un producto antes de enviar.");
+        for (DetalleCotizacion detalle : cotizacion.getDetalles()) {
+            Producto producto = delegateProducto.buscarPorId(detalle.getProducto().getIdProducto());
+            if (producto == null || producto.getEstatus() != Estatus.activo || producto.getPrecio() == null || detalle.getCantidad() == null || detalle.getCantidad() < 1)
+                throw new NegocioException(MSG_PRODUCTO_NO_DISPONIBLE);
+            if (producto.getPrecio().compareTo(detalle.getPrecioUnitario()) != 0)
+                throw new NegocioException("El precio de un producto cambió. Vuelve a agregarlo.");
+            detalle.setProducto(producto);
+        }
+        calcularTotales(cotizacion);
+    }
+
     /** Calcula el subtotal de cada linea (cantidad x precio unitario) y el total de la cotizacion. */
     private void calcularTotales(Cotizacion cotizacion) {
         BigDecimal total = BigDecimal.ZERO;

@@ -17,3 +17,23 @@ body #frmPrecioTotal .ui-button.lit-cot-boton { width: auto; min-width: 150px; m
     .lit-precio-total-tabla { padding: .6rem; }
     .lit-precio-total-total strong:last-child { font-size: 1.35rem; }
 }
+
+/* PBI-COTI-US5: resumen y confirmación según el mockup. */
+.lit-precio-total { max-width: 900px; display: flex; flex-direction: column; }
+.lit-precio-total > .lit-cot-titulo { text-align: left; margin: 0 0 1.25rem; }
+.lit-precio-total-tabla, .lit-pedido-confirmacion, .lit-pedido-exito { background: #fff; border-radius: 10px; padding: 1.4rem; }
+.lit-precio-total-tabla h2 { margin: 0 0 1rem; font-size: 1.2rem; }
+.lit-precio-total-fila { border-color: #e5e5e5; }
+.lit-precio-total-total { color: #1f1f1f; }
+.lit-precio-total-acciones { justify-content: space-between; }
+.lit-pedido-confirmacion { width: 100%; box-sizing: border-box; margin-top: .5rem; }
+.lit-pedido-confirmacion p { color: #50575a; }
+.lit-pedido-confirmacion-acciones { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.lit-pedido-exito { order: 3; border-top: 8px solid #4b9b42; line-height: 2; margin-top: 1rem; }
+.lit-pedido-resumen-final { order: 2; }
+.lit-precio-total-regresar { order: 4; margin-top: 1.25rem; }
+.lit-pedido-linea { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; }
+body #frmPrecioTotal .ui-button.lit-cot-boton { background: #fff; color: #4f535a; border: 1px solid #c8c8c8; }
+body #frmPrecioTotal .ui-button.lit-cot-boton.lit-cot-boton-principal { background: #4b9b42; color: #fff; border-color: #4b9b42; }
+#frmPrecioTotal a.lit-cot-boton { display: inline-block; padding: .8rem 1.2rem; background: #fff; color: #4f535a; border-radius: 6px; text-decoration: none; }
+@media (max-width: 600px) { .lit-precio-total-tabla, .lit-pedido-confirmacion, .lit-pedido-exito { padding: 1rem; } .lit-pedido-linea { flex-wrap: wrap; } }

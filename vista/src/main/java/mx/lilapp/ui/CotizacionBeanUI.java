@@ -46,6 +46,8 @@ public class CotizacionBeanUI implements Serializable {
     private Cotizacion resumenPrecio;
     private String mensajeErrorPrecio;
     private String mensajeExito;
+    private boolean confirmarPedido;
+    private Cotizacion pedidoConfirmado;
     private Map<String, String> errores = new HashMap<>();
     private String mensajeError;
 
@@ -148,6 +150,11 @@ public class CotizacionBeanUI implements Serializable {
         verPrecioTotal();
     }
 
+    public void mostrarConfirmacion() { confirmarPedido = true; }
+    public void cancelarConfirmacion() { confirmarPedido = false; }
+    public boolean isConfirmarPedido() { return confirmarPedido; }
+    public Cotizacion getPedidoConfirmado() { return pedidoConfirmado; }
+
     public void enviarCotizacion() {
         mensajeErrorPrecio = null;
         mensajeExito = null;
@@ -156,10 +163,13 @@ public class CotizacionBeanUI implements Serializable {
                 throw new NegocioException("Agrega al menos un producto antes de enviar.");
             }
             Cotizacion resumen = helper.prepararResumen(detallesSeleccionados);
-            helper.guardarCotizacion(resumen);
+            mx.lilapp.entity.Pedido pedido = helper.solicitarPedido(resumen);
+            String folio = String.format("PED-%04d", pedido.getIdPedido());
+            pedidoConfirmado = resumen;
+            confirmarPedido = false;
             detallesSeleccionados.clear();
             resumenPrecio = null;
-            mensajeExito = "Cotización enviada correctamente.";
+            mensajeExito = "Pedido solicitado correctamente. Folio: " + folio;
         } catch (NegocioException e) {
             mensajeErrorPrecio = e.getMessage();
         } catch (RuntimeException e) {
@@ -171,6 +181,9 @@ public class CotizacionBeanUI implements Serializable {
     public void agregarOtroProducto() {
         limpiarFormulario();
         productoSeleccionado = null;
+        confirmarPedido = false;
+        pedidoConfirmado = null;
+        mensajeExito = null;
         paso = PASO_CATALOGO;
     }
 

@@ -172,20 +172,22 @@
 
             <h:form id="frmPrecioTotal" rendered="#{cotizacionUI.paso eq 3}">
                 <section class="lit-precio-total">
-                    <h1 class="lit-cot-titulo">Productos seleccionados</h1>
-                    <p class="lit-precio-total-ayuda">El subtotal se obtiene multiplicando precio unitario × cantidad.</p>
+                    <h1 class="lit-cot-titulo">Solicitar pedido</h1>
+                    
                     <h:panelGroup layout="block" styleClass="lit-cot-aviso-error" rendered="#{not empty cotizacionUI.mensajeErrorPrecio}">
                         <h:outputText value="#{cotizacionUI.mensajeErrorPrecio}"/>
                     </h:panelGroup>
-                    <h:panelGroup layout="block" rendered="#{not empty cotizacionUI.mensajeExito}">
-                        <h:outputText value="#{cotizacionUI.mensajeExito}"/>
+                    <h:panelGroup layout="block" styleClass="lit-pedido-exito" rendered="#{not empty cotizacionUI.pedidoConfirmado}">
+                        <strong>Pedido solicitado correctamente</strong><br/>
+                        <h:outputText value="#{cotizacionUI.mensajeExito}"/><br/>
+                        <span>Estado: pendiente de anticipo</span>
                     </h:panelGroup>
-                    <h:panelGroup layout="block" styleClass="lit-precio-total-vacio" rendered="#{empty cotizacionUI.detallesSeleccionados}">
+                    <h:panelGroup layout="block" styleClass="lit-precio-total-vacio" rendered="#{empty cotizacionUI.detallesSeleccionados and empty cotizacionUI.mensajeExito}">
                         <strong>El carrito está vacío.</strong><span>Agrega productos para calcular el precio total.</span>
                     </h:panelGroup>
                     <h:panelGroup layout="block" rendered="#{not empty cotizacionUI.detallesSeleccionados}">
                         <h:panelGroup layout="block" styleClass="lit-precio-total-tabla" rendered="#{not empty cotizacionUI.resumenPrecio}">
-                            <div class="lit-precio-total-fila lit-precio-total-encabezado"><span>Producto</span><span>Precio unitario</span><span>Cantidad</span><span>Subtotal</span></div>
+                            <h2>Resumen de cotización</h2><div class="lit-precio-total-fila lit-precio-total-encabezado"><span>Producto</span><span>Precio unitario</span><span>Cantidad</span><span>Subtotal</span></div>
                             <ui:repeat value="#{cotizacionUI.detallesPrecioTotal}" var="detalle">
                                 <div class="lit-precio-total-fila">
                                     <span><h:outputText value="#{detalle.producto.nombre}"/><br/><small><h:outputText value="#{detalle.especificaciones}"/></small>
@@ -199,11 +201,27 @@
                             <div class="lit-precio-total-total"><strong>Precio total</strong><strong><h:outputText value="#{cotizacionUI.resumenPrecio.total}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></strong></div>
                         </h:panelGroup>
                         <div class="lit-precio-total-acciones">
-                            <p:commandButton value="Enviar cotización" action="#{cotizacionUI.enviarCotizacion}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                            <p:commandButton value="Solicitar pedido" action="#{cotizacionUI.mostrarConfirmacion}" process="@this" update=":cotizacion" styleClass="lit-cot-boton lit-cot-boton-principal" rendered="#{not cotizacionUI.confirmarPedido}"/>
+                            <h:panelGroup layout="block" styleClass="lit-pedido-confirmacion" rendered="#{cotizacionUI.confirmarPedido}">
+                                <strong>¿Enviar esta cotización como pedido?</strong>
+                                <p>Se generará un pedido para iniciar la solicitud.</p>
+                                <div class="lit-pedido-confirmacion-acciones">
+                                    <p:commandButton value="Cancelar" action="#{cotizacionUI.cancelarConfirmacion}" process="@this" update=":cotizacion" styleClass="lit-cot-boton"/>
+                                    <p:commandButton value="Sí, solicitar pedido" action="#{cotizacionUI.enviarCotizacion}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                                </div>
+                            </h:panelGroup>
                             <p:commandButton value="Agregar otro producto" action="#{cotizacionUI.agregarOtroProducto}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
                         </div>
                     </h:panelGroup>
-                    <div class="lit-precio-total-regresar"><p:commandButton value="← Regresar" action="#{cotizacionUI.agregarOtroProducto}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/></div>
+                    <h:panelGroup layout="block" styleClass="lit-precio-total-tabla lit-pedido-resumen-final" rendered="#{not empty cotizacionUI.pedidoConfirmado}">
+                        <h2>Resumen de cotización</h2>
+                        <ui:repeat value="#{cotizacionUI.pedidoConfirmado.detalles}" var="detalle"><div class="lit-pedido-linea"><span><h:outputText value="#{detalle.producto.nombre}"/> · <h:outputText value="#{detalle.cantidad}"/> piezas</span><strong><h:outputText value="#{detalle.subtotal}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></strong></div></ui:repeat>
+                        <div class="lit-precio-total-total"><strong>Total</strong><strong><h:outputText value="#{cotizacionUI.pedidoConfirmado.total}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></strong></div>
+                    </h:panelGroup>
+                    <div class="lit-precio-total-regresar">
+                        <h:link outcome="panel-cliente" value="← Regresar" styleClass="lit-cot-boton" rendered="#{empty cotizacionUI.detallesSeleccionados and not empty cotizacionUI.mensajeExito}"/>
+                        <p:commandButton value="← Regresar" action="#{cotizacionUI.agregarOtroProducto}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton" rendered="#{not empty cotizacionUI.detallesSeleccionados or empty cotizacionUI.mensajeExito}"/>
+                    </div>
                 </section>
             </h:form>
         </h:panelGroup>

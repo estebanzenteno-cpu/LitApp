@@ -53,6 +53,11 @@ public class CotizacionHelper implements Serializable {
         ServiceFacadeLocator.getInstanceFacadeCotizacion().guardarCotizacion(cotizacion, usuario);
     }
 
+    public mx.lilapp.entity.Pedido solicitarPedido(Cotizacion cotizacion) {
+        String usuario = (String) FacesContext.getCurrentInstance().getExternalContext().getSessionMap().get(LoginBeanUI.USUARIO_SESION);
+        return ServiceFacadeLocator.getInstanceFacadeCotizacion().solicitarPedido(cotizacion, usuario);
+    }
+
     /** Calcula y guarda la cotizacion del producto para el usuario en sesion. */
     public Cotizacion cotizar(Integer idProducto, String cantidad, String talla, String color, String especificaciones) {
         String usuario = (String) FacesContext.getCurrentInstance().getExternalContext()
