@@ -9,6 +9,14 @@ import java.util.List;
 
 public class DelegatePago {
 
+    public List<Pago> listarParaCancelar() {
+        return ServiceLocator.getInstancePagoDAO().listarParaCancelar();
+    }
+
+    public boolean cancelarSiActivo(Integer idPago) {
+        return ServiceLocator.getInstancePagoDAO().cancelarSiActivo(idPago);
+    }
+
     /** Devuelve los pagos del pedido, vigentes y cancelados. */
     public List<Pago> listarPorPedido(Integer idPedido) {
         return ServiceLocator.getInstancePagoDAO().buscarPorPedido(idPedido);

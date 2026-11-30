@@ -13,6 +13,10 @@ import java.util.Map;
 
 public class CotizacionHelper implements Serializable {
 
+    public Cotizacion calcularPrecioTotal(List<Integer> ids, List<Integer> cantidades) {
+        return ServiceFacadeLocator.getInstanceFacadeCotizacion().calcularPrecioTotal(ids, cantidades);
+    }
+
     /** Devuelve el catalogo de productos activos con su tipo. */
     public List<Producto> listarCatalogo() {
         return ServiceFacadeLocator.getInstanceFacadeProducto().listarCatalogo();

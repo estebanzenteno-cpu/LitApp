@@ -2,12 +2,36 @@ package mx.lilapp.persistence.dao;
 
 import jakarta.persistence.EntityManager;
 import mx.lilapp.entity.Pago;
+import mx.lilapp.entity.EstatusPago;
 import mx.lilapp.persistence.persistence.AbstractDAO;
 import mx.lilapp.persistence.persistence.HibernateUtil;
 
 import java.util.List;
 
 public class PagoDAO extends AbstractDAO<Pago> {
+
+    public List<Pago> listarParaCancelar() {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            return em.createQuery("SELECT p FROM Pago p JOIN FETCH p.pedido WHERE p.estatus = :activo ORDER BY p.fecha DESC, p.idPago DESC", Pago.class)
+                    .setParameter("activo", EstatusPago.activo).getResultList();
+        } finally { em.close(); }
+    }
+
+    public boolean cancelarSiActivo(Integer idPago) {
+        EntityManager em = HibernateUtil.nuevoEntityManager();
+        try {
+            em.getTransaction().begin();
+            int filas = em.createQuery("UPDATE Pago p SET p.estatus = :cancelado WHERE p.idPago = :id AND p.estatus = :activo")
+                    .setParameter("cancelado", EstatusPago.cancelado).setParameter("activo", EstatusPago.activo)
+                    .setParameter("id", idPago).executeUpdate();
+            em.getTransaction().commit();
+            return filas == 1;
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) em.getTransaction().rollback();
+            throw e;
+        } finally { em.close(); }
+    }
 
     /** Indica que este DAO trabaja con la entidad Pago. */
     public PagoDAO() {
