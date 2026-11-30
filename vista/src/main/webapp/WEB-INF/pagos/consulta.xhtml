@@ -1,0 +1,95 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui">
+
+    <h:form id="frmConsultaPagos" styleClass="lit-ped">
+
+        <!-- Lista de pedidos -->
+        <h:panelGroup rendered="#{not consultaPagosUI.enConsulta}" layout="block">
+            <h:panelGroup layout="block" styleClass="lit-cot-aviso-error"
+                          rendered="#{not empty consultaPagosUI.mensajeError}">
+                <h:outputText value="#{consultaPagosUI.mensajeError}"/>
+            </h:panelGroup>
+
+            <div class="lit-ped-encabezado">
+                <span class="lit-ped-subtitulo">Elige el pedido para consultar sus pagos</span>
+            </div>
+
+            <h:panelGroup rendered="#{not empty consultaPagosUI.pedidos}" layout="block" styleClass="lit-ped-tabla">
+                <div class="lit-ped-fila lit-ped-fila-eliminar lit-ped-titulos">
+                    <span>Folio</span><span>Cliente</span><span>Fecha</span><span>Total</span>
+                    <span>Estatus</span><span></span>
+                </div>
+                <ui:repeat value="#{consultaPagosUI.pedidos}" var="ped">
+                    <div class="lit-ped-fila lit-ped-fila-eliminar">
+                        <span class="lit-ped-folio">#{pedidoUI.folio(ped)}</span>
+                        <span>#{pedidoUI.nombreCliente(ped)}</span>
+                        <span>#{pedidoUI.fecha(ped)}</span>
+                        <span>
+                            <h:outputText value="#{ped.total}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText>
+                        </span>
+                        <span>
+                            <h:outputText value="#{pedidoUI.textoEstatus(ped.estatus)}"
+                                          styleClass="lit-ped-estatus lit-ped-#{ped.estatus}"/>
+                        </span>
+                        <p:commandButton value="Ver pagos" action="#{consultaPagosUI.cargarPagos(ped.idPedido)}"
+                                         process="@this" update="@form" styleClass="lit-boton lit-ped-boton"/>
+                    </div>
+                </ui:repeat>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{empty consultaPagosUI.pedidos and empty consultaPagosUI.mensajeError}"
+                          layout="block" styleClass="lit-ped-vacio">
+                <strong><h:outputText value="No hay pedidos registrados."/></strong>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <!-- Pagos del pedido (solo lectura) -->
+        <h:panelGroup rendered="#{consultaPagosUI.enConsulta}" layout="block">
+            <p class="lit-pag-ruta">#{pedidoUI.folio(consultaPagosUI.resumen.pedido)} · Consulta de pagos</p>
+
+            <div class="lit-cot-contenido">
+                <section class="lit-cot-tarjeta lit-pag-pagos">
+                    <h2>Pagos del pedido</h2>
+
+                    <div class="lit-pag-fila lit-pag-titulos">
+                        <span>Fecha</span><span>Monto</span><span>Método</span><span>Tipo</span>
+                        <span>Registró</span><span>Estado</span>
+                    </div>
+                    <ui:repeat value="#{consultaPagosUI.resumen.pagos}" var="pago">
+                        <div class="lit-pag-fila #{pago.estatus eq 'cancelado' ? 'lit-pag-cancelado' : ''}">
+                            <span class="lit-pag-dato">#{consultaPagosUI.fecha(pago)}</span>
+                            <span class="lit-pag-dato"><strong><h:outputText value="#{pago.monto}">
+                                <f:convertNumber pattern="$#,##0.00" locale="en-US"/>
+                            </h:outputText></strong></span>
+                            <span class="lit-pag-dato">#{consultaPagosUI.texto(pago.metodoPago)}</span>
+                            <span class="lit-pag-dato">#{consultaPagosUI.texto(pago.tipo)}</span>
+                            <span class="lit-pag-dato">#{pago.usuario.nombreUsuario}</span>
+                            <span><h:outputText value="#{consultaPagosUI.textoEstatus(pago.estatus)}"
+                                                styleClass="lit-ped-estatus lit-pag-estatus-#{pago.estatus}"/></span>
+                        </div>
+                    </ui:repeat>
+                    <h:panelGroup layout="block" styleClass="lit-cot-resumen-vacio"
+                                  rendered="#{consultaPagosUI.sinPagos}">
+                        <h:outputText value="#{consultaPagosUI.mensajeSinPagos}"/>
+                    </h:panelGroup>
+
+                    <div class="lit-cot-acciones">
+                        <p:commandButton value="Regresar" action="#{consultaPagosUI.regresar}"
+                                         process="@this" update="@form" styleClass="lit-cot-boton"/>
+                    </div>
+                </section>
+
+                <ui:include src="/WEB-INF/pagos/resumen.xhtml">
+                    <ui:param name="resumen" value="#{consultaPagosUI.resumen}"/>
+                    <ui:param name="registro" value="#{false}"/>
+                </ui:include>
+            </div>
+        </h:panelGroup>
+
+    </h:form>
+</ui:composition>
