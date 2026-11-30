@@ -1,0 +1,19 @@
+.lit-precio-total { max-width: 900px; margin: 0 auto; }
+.lit-precio-total > .lit-cot-titulo, .lit-precio-total-ayuda { text-align: center; }
+.lit-precio-total-ayuda { margin: -.75rem 0 1rem; color: #50575a; font-size: .9rem; }
+.lit-precio-total-tabla { padding: .75rem 1.15rem; border-radius: 12px; background: #a0c797; }
+.lit-precio-total-fila { display: grid; grid-template-columns: minmax(0, 2fr) minmax(110px, 1fr) minmax(80px, .7fr) minmax(110px, 1fr); align-items: center; gap: .75rem; min-height: 48px; padding: .4rem 0; border-bottom: 1px solid rgb(80 87 90 / 40%); }
+.lit-precio-total-encabezado { min-height: 38px; font-size: .8rem; font-weight: 700; color: #50575a; }
+.lit-precio-total-fila > :nth-child(n+2) { text-align: right; }
+.lit-precio-total-total { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 0 .25rem; color: #50575a; font-size: 1.35rem; }
+.lit-precio-total-total strong:last-child { font-size: 1.7rem; }
+.lit-precio-total-vacio { display: flex; flex-direction: column; align-items: center; gap: .35rem; max-width: 720px; margin: 1rem auto; padding: 1.75rem 1.25rem; border-top: 12px solid #b52239; border-radius: 10px; background: #f2f2f2; text-align: center; }
+.lit-precio-total-vacio span { color: #50575a; font-size: .9rem; }
+.lit-precio-total-acciones { display: flex; justify-content: center; flex-wrap: wrap; gap: .75rem; margin-top: .75rem; }
+.lit-precio-total-regresar { margin-top: 3rem; }
+body #frmPrecioTotal .ui-button.lit-cot-boton { width: auto; min-width: 150px; margin: 0; border: 0; background: #4b5057; color: #a0c797; }
+@media (max-width: 640px) {
+    .lit-precio-total-fila { grid-template-columns: minmax(0, 1.5fr) minmax(70px, 1fr) minmax(50px, .65fr) minmax(75px, 1fr); gap: .3rem; font-size: .75rem; }
+    .lit-precio-total-tabla { padding: .6rem; }
+    .lit-precio-total-total strong:last-child { font-size: 1.35rem; }
+}

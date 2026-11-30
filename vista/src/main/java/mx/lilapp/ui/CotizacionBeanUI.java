@@ -9,6 +9,8 @@ import mx.lilapp.entity.TipoProducto;
 import mx.lilapp.exception.NegocioException;
 import mx.lilapp.facade.FacadeCotizacion;
 import mx.lilapp.helper.CotizacionHelper;
+import mx.lilapp.helper.LineaPrecioCotizacion;
+import mx.lilapp.entity.DetalleCotizacion;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -27,6 +29,7 @@ public class CotizacionBeanUI implements Serializable {
     private static final Logger LOGGER = Logger.getLogger(CotizacionBeanUI.class.getName());
     private static final int PASO_CATALOGO = 1;
     private static final int PASO_FORMULARIO = 2;
+    private static final int PASO_PRECIO_TOTAL = 3;
 
     private CotizacionHelper helper;
     private int paso = PASO_CATALOGO;
@@ -40,6 +43,9 @@ public class CotizacionBeanUI implements Serializable {
     private String color;
     private String especificaciones;
     private Cotizacion cotizacion;
+    private final List<LineaPrecioCotizacion> detallesSeleccionados = new ArrayList<>();
+    private Cotizacion resumenPrecio;
+    private String mensajeErrorPrecio;
     private Map<String, String> errores = new HashMap<>();
     private String mensajeError;
 
@@ -99,6 +105,8 @@ public class CotizacionBeanUI implements Serializable {
         }
         try {
             cotizacion = helper.cotizar(productoSeleccionado.getIdProducto(), cantidad, talla, color, especificaciones);
+            cotizacion.getDetalles().forEach(d -> detallesSeleccionados.add(new LineaPrecioCotizacion(
+                    d.getProducto().getIdProducto(), d.getProducto().getNombre(), d.getCantidad())));
         } catch (NegocioException e) {
             mensajeError = e.getMessage();
         } catch (RuntimeException e) {
@@ -120,6 +128,28 @@ public class CotizacionBeanUI implements Serializable {
 
     /** Vuelve al catalogo conservando el producto elegido. */
     public void regresar() {
+        limpiarFormulario();
+        paso = PASO_CATALOGO;
+    }
+
+    public void verPrecioTotal() {
+        paso = PASO_PRECIO_TOTAL;
+        resumenPrecio = null;
+        mensajeErrorPrecio = null;
+        if (detallesSeleccionados.isEmpty()) return;
+        try {
+            resumenPrecio = helper.calcularPrecioTotal(
+                    detallesSeleccionados.stream().map(LineaPrecioCotizacion::getIdProducto).toList(),
+                    detallesSeleccionados.stream().map(LineaPrecioCotizacion::getCantidad).toList());
+        } catch (NegocioException e) {
+            mensajeErrorPrecio = e.getMessage();
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "No se pudo calcular el precio total", e);
+            mensajeErrorPrecio = "No se pudo calcular el precio total. Inténtalo de nuevo.";
+        }
+    }
+
+    public void agregarOtroProducto() {
         limpiarFormulario();
         paso = PASO_CATALOGO;
     }
@@ -147,6 +177,10 @@ public class CotizacionBeanUI implements Serializable {
     public Integer getTipoFiltro() { return tipoFiltro; }
     public Producto getProductoSeleccionado() { return productoSeleccionado; }
     public Cotizacion getCotizacion() { return cotizacion; }
+    public List<LineaPrecioCotizacion> getDetallesSeleccionados() { return detallesSeleccionados; }
+    public Cotizacion getResumenPrecio() { return resumenPrecio; }
+    public List<DetalleCotizacion> getDetallesPrecioTotal() { return resumenPrecio == null ? List.of() : resumenPrecio.getDetalles(); }
+    public String getMensajeErrorPrecio() { return mensajeErrorPrecio; }
     public Map<String, String> getErrores() { return errores; }
     public String getMensajeError() { return mensajeError; }
     public String getCantidad() { return cantidad; }

@@ -32,6 +32,28 @@ public class FacadeCotizacion {
     private final DelegateProducto delegateProducto = new DelegateProducto();
     private final DelegateCotizacion delegateCotizacion = new DelegateCotizacion();
 
+    public Cotizacion calcularPrecioTotal(List<Integer> ids, List<Integer> cantidades) {
+        if (ids == null || cantidades == null || ids.isEmpty() || ids.size() != cantidades.size())
+            throw new NegocioException("Agrega productos para calcular el precio total.");
+        Cotizacion resumen = new Cotizacion();
+        for (int i = 0; i < ids.size(); i++) {
+            Integer id = ids.get(i), cantidad = cantidades.get(i);
+            if (id == null || cantidad == null || cantidad < 1)
+                throw new NegocioException("Revisa los productos y cantidades de la cotización.");
+            Producto producto = delegateProducto.buscarPorId(id);
+            if (producto == null || producto.getEstatus() != Estatus.activo || producto.getPrecio() == null)
+                throw new NegocioException(MSG_PRODUCTO_NO_DISPONIBLE);
+            DetalleCotizacion detalle = new DetalleCotizacion();
+            detalle.setCotizacion(resumen);
+            detalle.setProducto(producto);
+            detalle.setCantidad(cantidad);
+            detalle.setPrecioUnitario(producto.getPrecio());
+            resumen.getDetalles().add(detalle);
+        }
+        calcularTotales(resumen);
+        return resumen;
+    }
+
     /** Indica si el producto se cotiza por talla (solo las camisas). */
     public boolean requiereTalla(Producto producto) {
         return producto != null && producto.getTipoProducto().getNombreProducto().toLowerCase().startsWith("camisa");

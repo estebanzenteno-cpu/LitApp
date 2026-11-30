@@ -32,6 +32,18 @@ public class FacadePago {
     private final DelegatePedido delegatePedido = new DelegatePedido();
     private final DelegatePago delegatePago = new DelegatePago();
 
+    public List<Pago> listarParaCancelar(boolean gerente) {
+        if (!gerente) throw new NegocioException("Solo el gerente puede cancelar pagos.");
+        return delegatePago.listarParaCancelar();
+    }
+
+    public void cancelarPago(Integer idPago, boolean gerente) {
+        if (!gerente) throw new NegocioException("Solo el gerente puede cancelar pagos.");
+        if (idPago == null || !delegatePago.cancelarSiActivo(idPago)) {
+            throw new NegocioException("El estado actual del pago no permite cancelarlo.");
+        }
+    }
+
     /** Da formato de dinero a un monto, por ejemplo $1,350.00. */
     public static String dinero(BigDecimal monto) {
         return String.format(Locale.US, "$%,.2f", monto);

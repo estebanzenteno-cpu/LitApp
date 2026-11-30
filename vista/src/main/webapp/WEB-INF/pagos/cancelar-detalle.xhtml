@@ -1,0 +1,7 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core" xmlns:ui="jakarta.faces.facelets">
+    <div class="cancelar-pago-detalle">
+        <strong>Pago #{cancelarPagoUI.folio(cancelarPagoUI.seleccionado)} · <h:outputText value="#{cancelarPagoUI.seleccionado.monto}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></strong>
+        <span>Fecha: #{cancelarPagoUI.fecha(cancelarPagoUI.seleccionado)}</span>
+        <span>Estado: #{cancelarPagoUI.paso eq 'error' ? 'Sin cambios' : (cancelarPagoUI.seleccionado.estatus eq 'cancelado' ? 'CANCELADO' : 'ACTIVO')}</span>
+    </div>
+</ui:composition>

@@ -42,6 +42,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String MODULO_PAGOS = "modulo-pagos";
     public static final String REGISTRAR_PAGO = "registrar-pago";
     public static final String CONSULTAR_PAGOS = "consultar-pagos";
+    public static final String CANCELAR_PAGO = "cancelar-pago";
     public static final String CONSULTAR_USUARIO = "consultar-usuario";
     public static final String MODIFICAR_USUARIO = "modificar-usuario";
     public static final String DESACTIVAR_USUARIO = "desactivar-usuario";
@@ -95,6 +96,9 @@ public class NavegacionBeanUI implements Serializable {
     @Inject
     private ConsultaPagosBeanUI consultaPagosUI;
 
+    @Inject
+    private CancelarPagoBeanUI cancelarPagoUI;
+
     private String pagina = MENU;
 
     /** Cambia a la pantalla indicada y deja sus formularios limpios. */
@@ -140,6 +144,7 @@ public class NavegacionBeanUI implements Serializable {
         if (MODIFICAR_PEDIDO.equals(destino)) modificarPedidoUI.cargarPedidos();
         if (REGISTRAR_PAGO.equals(destino)) pagoUI.cargarPedidos();
         if (CONSULTAR_PAGOS.equals(destino)) consultaPagosUI.cargarPedidos();
+        if (CANCELAR_PAGO.equals(destino)) cancelarPagoUI.cargar();
         pagina = destino;
     }
 
@@ -233,6 +238,7 @@ public class NavegacionBeanUI implements Serializable {
                 return MODULO_PEDIDOS;
             case REGISTRAR_PAGO:
             case CONSULTAR_PAGOS:
+            case CANCELAR_PAGO:
                 return MODULO_PAGOS;
             default:
                 return MENU;
@@ -312,6 +318,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "REGISTRAR PAGO";
             case CONSULTAR_PAGOS:
                 return "CONSULTAR PAGOS";
+            case CANCELAR_PAGO:
+                return "CANCELAR PAGO";
             default:
                 return "";
         }
