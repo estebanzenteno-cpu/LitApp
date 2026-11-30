@@ -81,6 +81,9 @@ public class NavegacionBeanUI implements Serializable {
     private PedidoBeanUI pedidoUI;
 
     @Inject
+    private ReciboBeanUI reciboUI;
+
+    @Inject
     private DetalleProductosBeanUI detalleProductosUI;
 
     @Inject
@@ -96,6 +99,7 @@ public class NavegacionBeanUI implements Serializable {
 
     /** Cambia a la pantalla indicada y deja sus formularios limpios. */
     public void ir(String destino) {
+        reciboUI.cerrar();
         clienteUI.limpiarRegistro();
         clienteUI.cancelarModificacion();
         proveedorUI.cancelarEdicion();
@@ -163,7 +167,9 @@ public class NavegacionBeanUI implements Serializable {
 
     /** Regresa a la lista si se esta editando un cliente, o al menu principal en otro caso. */
     public void regresar() {
-        if (PRODUCTOS_PEDIDO.equals(pagina)) {
+        if (CONSULTAR_PEDIDO.equals(pagina) && reciboUI.isAbierto()) {
+            reciboUI.cerrar();
+        } else if (PRODUCTOS_PEDIDO.equals(pagina)) {
             detalleProductosUI.cerrar();
             pedidoUI.cargarPedidos();
             pagina = CONSULTAR_PEDIDO;

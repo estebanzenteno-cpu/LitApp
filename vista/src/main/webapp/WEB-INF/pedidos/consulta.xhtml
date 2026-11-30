@@ -56,7 +56,7 @@
         </h:panelGroup>
 
         <!-- Detalle -->
-        <h:panelGroup rendered="#{pedidoUI.enDetalle}" layout="block" styleClass="lit-ped-detalle">
+        <h:panelGroup rendered="#{pedidoUI.enDetalle and not reciboUI.abierto}" layout="block" styleClass="lit-ped-detalle">
             <h2 class="lit-ped-subtitulo">
                 Detalle del pedido <h:outputText value="#{pedidoUI.folio(pedidoUI.pedidoDetalle)}"/>
             </h2>
@@ -105,8 +105,41 @@
                              process="@this" update=":contenido :titulo :frmRegresar :msgs"
                              styleClass="lit-boton lit-ped-volver"/>
 
+            <p:commandButton value="Generar recibo" action="#{reciboUI.abrir(pedidoUI.pedidoDetalle)}"
+                             process="@this" update="@form" styleClass="lit-boton lit-ped-volver"/>
+
             <p:commandButton value="Volver a la lista" action="#{pedidoUI.volverALista}"
                              process="@this" update="@form :msgs" styleClass="lit-boton lit-ped-volver"/>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{reciboUI.abierto}" layout="block" styleClass="lit-recibo">
+            <h2>Recibo del pedido</h2>
+            <div class="lit-recibo-datos">
+                <strong>Pedido: #{pedidoUI.folio(reciboUI.pedido)}</strong><br/>
+                Cliente: #{pedidoUI.nombreCliente(reciboUI.pedido)}<br/>
+                Fecha de registro: #{pedidoUI.fecha(reciboUI.pedido)}<br/>
+                Tipo de trabajo: <h:outputText value="#{reciboUI.pedido.tipoTrabajo}"/>
+            </div>
+            <h:panelGroup rendered="#{not empty reciboUI.aviso}" layout="block" styleClass="lit-recibo-error">
+                <h:outputText value="#{reciboUI.aviso}"/>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{not reciboUI.generado}" layout="block">
+                <p:commandButton value="#{empty reciboUI.aviso ? 'Generar recibo' : 'Reintentar'}" action="#{reciboUI.generar}"
+                                 process="@this" update="@form" styleClass="lit-boton lit-ped-volver"/>
+            </h:panelGroup>
+            <h:panelGroup rendered="#{reciboUI.generado}" layout="block" styleClass="lit-recibo-vista">
+                <strong>Recibo generado con éxito.</strong>
+                <div class="lit-ped-tabla">
+                    <div class="lit-ped-fila lit-ped-fila-detalle lit-ped-titulos"><span>Producto</span><span>Cantidad</span><span>Precio unit.</span><span>Subtotal</span></div>
+                    <ui:repeat value="#{reciboUI.pedido.detalles}" var="d">
+                        <div class="lit-ped-fila lit-ped-fila-detalle"><span>#{d.producto.nombre}</span><span>#{d.cantidad}</span><span><h:outputText value="#{d.precioUnitario}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></span><span><h:outputText value="#{d.subtotal}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></span></div>
+                    </ui:repeat>
+                    <div class="lit-ped-fila lit-ped-fila-detalle lit-ped-total"><span>Total del pedido</span><span></span><span></span><h:outputText value="#{reciboUI.pedido.total}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></div>
+                </div>
+                <p:commandButton value="Descargar recibo" action="#{reciboUI.descargar}" ajax="false" styleClass="lit-boton lit-ped-volver"/>
+                <button type="button" class="lit-boton lit-ped-volver" onclick="window.print()">Imprimir recibo</button>
+            </h:panelGroup>
+            <p:commandButton value="Volver al pedido" action="#{reciboUI.cerrar}" process="@this" update="@form" styleClass="lit-boton lit-ped-volver"/>
         </h:panelGroup>
 
     </h:form>

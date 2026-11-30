@@ -50,6 +50,22 @@ public class FacadePedido {
         return pedido;
     }
 
+    public Pedido obtenerParaRecibo(Integer idPedido, boolean usuarioInterno) {
+        if (!usuarioInterno) throw new NegocioException("No tienes permiso para generar recibos.");
+        Pedido pedido = obtenerDetalle(idPedido);
+        if (pedido.getDetalles() == null || pedido.getDetalles().isEmpty()) {
+            throw new NegocioException("El pedido no tiene productos registrados.");
+        }
+        return pedido;
+    }
+
+    public ReciboGenerado generarRecibo(Integer idPedido, boolean usuarioInterno) {
+        Pedido pedido = obtenerParaRecibo(idPedido, usuarioInterno);
+        return new ReciboGenerado(pedido, new mx.lilapp.recibo.GeneradorRecibo().generar(pedido));
+    }
+
+    public record ReciboGenerado(Pedido pedido, byte[] pdf) { }
+
     public Pedido eliminarPedido(Integer idPedido, boolean esGerente) {
         if (!esGerente) {
             throw new NegocioException(MSG_SOLO_GERENTE);

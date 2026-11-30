@@ -2606,3 +2606,15 @@ body .ui-button.lit-boton.lit-usu-boton-reactivar {
     width: 100%;
     box-sizing: border-box;
 }
+/* Recibo del pedido */
+.lit-recibo { max-width: 680px; margin: 2rem auto; }
+.lit-recibo-datos { background: #a8c3a2; border-radius: 7px; padding: 1rem; line-height: 1.7; }
+.lit-recibo-error { background: #f8d7da; color: #9d1c28; padding: 1rem; margin-top: 1rem; border-radius: 6px; }
+.lit-recibo-vista { margin-top: 1rem; }
+@media print {
+    body:has(.lit-recibo) * { visibility: hidden !important; }
+    body:has(.lit-recibo) .lit-recibo,
+    body:has(.lit-recibo) .lit-recibo * { visibility: visible !important; }
+    .lit-recibo { position: absolute; inset: 0; max-width: none; margin: 0; }
+    .lit-recibo button { display: none !important; }
+}
