@@ -2416,3 +2416,30 @@ body #frmModificarPedido .lit-ped-acciones-edicion .ui-button.lit-boton {
     color: var(--lit-placeholder);
     font-size: .8125rem;
 }
+
+#frmUsuario .lit-campos-usuario {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+#frmUsuario .ui-password,
+#frmUsuario .ui-password input {
+    width: 100%;
+}
+
+body .ui-selectonemenu.lit-select.lit-input-error {
+    outline: 2px solid var(--lit-rojo);
+}
+
+#frmUsuario .lit-resumen {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    column-gap: 1rem;
+}
+
+#frmUsuario .lit-confirmacion .ui-button.lit-boton {
+    width: 100%;
+    margin-top: 18px;
+}

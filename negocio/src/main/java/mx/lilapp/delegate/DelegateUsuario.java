@@ -92,6 +92,14 @@ public class DelegateUsuario {
         }
     }
 
+    public boolean existeNombreUsuario(String nombreUsuario) {
+        return ServiceLocator.getInstanceUsuarioDAO().findByNombreUsuario(nombreUsuario) != null;
+    }
+
+    public boolean existeCorreo(String correo) {
+        return ServiceLocator.getInstanceUsuarioDAO().findByCorreo(correo) != null;
+    }
+
     public RolAcceso autenticar(String nombre, char[] clave) {
         if (nombre == null || nombre.isBlank() || clave == null || clave.length == 0) {
             return null;

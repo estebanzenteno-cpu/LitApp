@@ -22,7 +22,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String CONSULTAR_PROVEEDOR = "consulta-proveedor";
     public static final String MODIFICAR_PROVEEDOR = "modificar-proveedor";
     public static final String ELIMINAR_PROVEEDOR = "eliminar-proveedor";
-    public static final String CREAR_CUENTA = "crear-cuenta";
+    public static final String REGISTRAR_USUARIO = "registrar-usuario";
     public static final String MODULO_ARCHIVOS = "modulo-archivos";
     public static final String SUBIR_ARCHIVO = "subir-archivo";
     public static final String CONSULTAR_ARCHIVO = "consulta-archivo";
@@ -40,6 +40,7 @@ public class NavegacionBeanUI implements Serializable {
     public static final String MODULO_PAGOS = "modulo-pagos";
     public static final String REGISTRAR_PAGO = "registrar-pago";
     public static final String CONSULTAR_PAGOS = "consultar-pagos";
+
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -65,8 +66,8 @@ public class NavegacionBeanUI implements Serializable {
     @Inject
     private EliminarArchivoBeanUI eliminarArchivoUI;
 
-    //@Inject
-    //private UsuarioBeanUI usuarioUI;
+    @Inject
+    private UsuarioBeanUI usuarioUI;
 
     @Inject
     private TipoProductoBeanUI tipoProductoUI;
@@ -93,7 +94,7 @@ public class NavegacionBeanUI implements Serializable {
         if (REGISTRAR_PROVEEDOR.equals(destino) || MODIFICAR_PROVEEDOR.equals(destino)) {
             proveedorUI.recargarOpcionesProducto();
         }
-        //usuarioUI.limpiarRegistro();
+        usuarioUI.limpiarFormulario();
         tipoProductoUI.limpiarFormulario();
         tipoProductoUI.cancelarModificacion();
         tipoProductoUI.cancelarEliminar();
@@ -183,7 +184,7 @@ public class NavegacionBeanUI implements Serializable {
             case MODIFICAR_ARCHIVO:
             case ELIMINAR_ARCHIVO:
                 return MODULO_ARCHIVOS;
-            case CREAR_CUENTA:
+            case REGISTRAR_USUARIO:
                 return MODULO_USUARIOS;
             case REGISTRAR_TIPO:
             case CONSULTAR_TIPO:
@@ -239,8 +240,8 @@ public class NavegacionBeanUI implements Serializable {
                 return "MODIFICAR PROVEEDOR";
             case ELIMINAR_PROVEEDOR:
                 return "ELIMINAR PROVEEDOR";
-            case CREAR_CUENTA:
-                return "CREAR CUENTA";
+            case REGISTRAR_USUARIO:
+                return "REGISTRAR USUARIO";
             case MODULO_TIPOS:
                 return "TIPOS DE PRODUCTO";
             case REGISTRAR_TIPO:

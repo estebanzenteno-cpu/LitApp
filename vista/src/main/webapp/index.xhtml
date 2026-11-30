@@ -69,7 +69,8 @@
                         <span class="tarjeta-texto">PAGOS</span>
                     </p:commandLink>
                     <p:commandLink action="#{navegacionUI.ir('modulo-usuarios')}" process="@this"
-                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta"
+                                   rendered="#{loginUI.gerente}">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
                                 <circle cx="38" cy="26" r="12"/><path d="M15 66c0-14 10-21 23-21s23 7 23 21v3H15z"/><circle cx="66" cy="24" r="10"/><path d="M58 43c2-1 5-1 8-1 12 0 19 8 19 21v3H65c0-9-2-17-7-23z"/>
@@ -371,8 +372,9 @@
                 </nav>
 
                 <nav class="menu-tarjetas" jsf:rendered="#{navegacionUI.pagina eq 'modulo-usuarios'}">
-                    <p:commandLink action="#{navegacionUI.ir('crear-cuenta')}" process="@this"
-                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta">
+                    <p:commandLink action="#{navegacionUI.ir('registrar-usuario')}" process="@this"
+                                   update=":contenido :titulo :frmRegresar" styleClass="tarjeta"
+                                   rendered="#{loginUI.gerente}">
                         <span class="tarjeta-icono">
                             <svg viewBox="0 0 100 80" aria-hidden="true">
                                 <circle cx="38" cy="26" r="14"/>
@@ -380,7 +382,7 @@
                                 <path d="M72 8v18M63 17h18" class="contorno"/>
                             </svg>
                         </span>
-                        <span class="tarjeta-texto">CREAR CUENTA</span>
+                        <span class="tarjeta-texto">REGISTRAR USUARIO</span>
                     </p:commandLink>
                 </nav>
 
@@ -456,8 +458,8 @@
                 <ui:include src="/WEB-INF/archivos/eliminar.xhtml"/>
             </h:panelGroup>
 
-            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'crear-cuenta'}">
-                <ui:include src="/WEB-INF/usuarios/crear.xhtml"/>
+            <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'registrar-usuario' and loginUI.gerente}">
+                <ui:include src="/WEB-INF/usuarios/registrar.xhtml"/>
             </h:panelGroup>
 
             <h:panelGroup layout="block" rendered="#{navegacionUI.pagina eq 'registrar-proveedor'}">
