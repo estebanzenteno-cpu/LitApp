@@ -105,7 +105,11 @@ public class DelegateUsuario {
             return null;
         }
 
-        Usuario usuario = ServiceLocator.getInstanceUsuarioDAO().findByNombreUsuario(nombre.strip());
+        UsuarioDAO dao = ServiceLocator.getInstanceUsuarioDAO();
+        Usuario usuario = dao.findByNombreUsuario(nombre.strip());
+        if (usuario == null) {
+            usuario = dao.findByCorreo(nombre.strip());
+        }
         if (usuario == null || !Contrasenas.verificar(clave, usuario.getContrasena())) {
             return null;
         }
