@@ -98,7 +98,7 @@
                             </div>
                             <div class="lit-cot-campo" jsf:rendered="#{cotizacionUI.requiereTalla}">
                                 <label>Talla *</label>
-                                <p:selectOneMenu id="talla" value="#{cotizacionUI.talla}"
+                                <p:selectOneMenu id="talla" value="#{cotizacionUI.talla}" scrollHeight="260"
                                                  styleClass="lit-cot-select #{empty cotizacionUI.errores.talla ? '' : 'lit-cot-invalido'}">
                                     <f:selectItem itemLabel="Selecciona una talla" itemValue="#{null}" noSelectionOption="true"/>
                                     <f:selectItems value="#{cotizacionUI.tallas}"/>

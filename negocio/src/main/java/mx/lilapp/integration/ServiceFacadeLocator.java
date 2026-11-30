@@ -14,6 +14,7 @@ public final class ServiceFacadeLocator {
     private static FacadeProducto facadeProducto;
     private static FacadeCotizacion facadeCotizacion;
     private static FacadePedido facadePedido;
+    private static FacadePago facadePago;
 
     /** Evita que se creen instancias de esta clase. */
     private ServiceFacadeLocator() {
@@ -89,6 +90,14 @@ public final class ServiceFacadeLocator {
             facadePedido = new FacadePedido();
         }
         return facadePedido;
+    }
+
+    /** Devuelve la instancia unica de FacadePago. */
+    public static synchronized FacadePago getInstanceFacadePago() {
+        if (facadePago == null) {
+            facadePago = new FacadePago();
+        }
+        return facadePago;
     }
 
     /** Libera la conexion a la base de datos usada en la peticion actual. */

@@ -37,6 +37,9 @@ public class NavegacionBeanUI implements Serializable {
     public static final String CONSULTAR_PEDIDO = "consultar-pedido";
     public static final String ELIMINAR_PEDIDO = "eliminar-pedido";
     public static final String MODIFICAR_PEDIDO = "modificar-pedido";
+    public static final String MODULO_PAGOS = "modulo-pagos";
+    public static final String REGISTRAR_PAGO = "registrar-pago";
+    public static final String CONSULTAR_PAGOS = "consultar-pagos";
 
     @Inject
     private ClienteBeanUI clienteUI;
@@ -74,6 +77,12 @@ public class NavegacionBeanUI implements Serializable {
     @Inject
     private ModificarPedidoBeanUI modificarPedidoUI;
 
+    @Inject
+    private PagoBeanUI pagoUI;
+
+    @Inject
+    private ConsultaPagosBeanUI consultaPagosUI;
+
     private String pagina = MENU;
 
     /** Cambia a la pantalla indicada y deja sus formularios limpios. */
@@ -110,6 +119,8 @@ public class NavegacionBeanUI implements Serializable {
             pedidoUI.cargarPedidos();
         }
         if (MODIFICAR_PEDIDO.equals(destino)) modificarPedidoUI.cargarPedidos();
+        if (REGISTRAR_PAGO.equals(destino)) pagoUI.cargarPedidos();
+        if (CONSULTAR_PAGOS.equals(destino)) consultaPagosUI.cargarPedidos();
         pagina = destino;
     }
 
@@ -138,6 +149,10 @@ public class NavegacionBeanUI implements Serializable {
             pedidoUI.volverALista();
         } else if (MODIFICAR_PEDIDO.equals(pagina) && modificarPedidoUI.isEnEdicion()) {
             modificarPedidoUI.cancelarEdicion();
+        } else if (REGISTRAR_PAGO.equals(pagina) && pagoUI.isEnFormulario()) {
+            pagoUI.regresar();
+        } else if (CONSULTAR_PAGOS.equals(pagina) && consultaPagosUI.isEnConsulta()) {
+            consultaPagosUI.regresar();
         } else if (MODIFICAR_TIPO.equals(pagina) && tipoProductoUI.isEnEdicion()) {
             tipoProductoUI.volverALista();
         } else if (MODIFICAR_ARCHIVO.equals(pagina) && modificarArchivoUI.isEnFormulario()) {
@@ -179,6 +194,9 @@ public class NavegacionBeanUI implements Serializable {
             case ELIMINAR_PEDIDO:
             case MODIFICAR_PEDIDO:
                 return MODULO_PEDIDOS;
+            case REGISTRAR_PAGO:
+            case CONSULTAR_PAGOS:
+                return MODULO_PAGOS;
             default:
                 return MENU;
         }
@@ -241,6 +259,12 @@ public class NavegacionBeanUI implements Serializable {
                 return "ELIMINAR PEDIDOS";
             case MODIFICAR_PEDIDO:
                 return "MODIFICAR PEDIDOS";
+            case MODULO_PAGOS:
+                return "PAGOS";
+            case REGISTRAR_PAGO:
+                return "REGISTRAR PAGO";
+            case CONSULTAR_PAGOS:
+                return "CONSULTAR PAGOS";
             default:
                 return "";
         }
@@ -254,7 +278,7 @@ public class NavegacionBeanUI implements Serializable {
     public boolean isEnModulo() {
         return MODULO_CLIENTES.equals(pagina) || MODULO_PROVEEDORES.equals(pagina)
                 || MODULO_USUARIOS.equals(pagina) || MODULO_ARCHIVOS.equals(pagina) || MODULO_TIPOS.equals(pagina)
-                || MODULO_PEDIDOS.equals(pagina);
+                || MODULO_PEDIDOS.equals(pagina) || MODULO_PAGOS.equals(pagina);
     }
 
     public String getPagina() {

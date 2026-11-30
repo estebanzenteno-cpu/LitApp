@@ -2358,3 +2358,61 @@ body #frmModificarPedido .lit-ped-acciones-edicion .ui-button.lit-boton {
         padding: 1rem;
     }
 }
+
+/* ===== Pagos de pedidos ===== */
+.lit-pag-ruta {
+    margin: 0 0 1rem;
+    color: var(--lit-gris-oscuro);
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.lit-pag-pagos {
+    flex: 1 1 620px;
+}
+
+.lit-pag-fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.2fr 1fr 1.4fr 1fr;
+    align-items: center;
+    column-gap: .75rem;
+    padding: .7rem .5rem;
+    border-bottom: 1px solid #ececec;
+    font-size: .9rem;
+}
+
+.lit-pag-titulos {
+    border-bottom: 2px solid #dcdcdc;
+    color: var(--lit-gris-oscuro);
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.lit-pag-cancelado {
+    background: #fbeaec;
+}
+
+.lit-pag-cancelado .lit-pag-dato {
+    color: #9a9a9a;
+    text-decoration: line-through;
+}
+
+.lit-pag-estatus-activo { background: #e3efe0; color: #2f5a2a; }
+.lit-pag-estatus-cancelado { background: #f6dadd; color: var(--lit-rojo); }
+
+.lit-pag-aviso-exito {
+    margin-bottom: 1.25rem;
+    padding: .9rem 1.25rem;
+    border: 1px solid #4b9b42;
+    border-radius: 8px;
+    background: #e3efe0;
+    color: #2f5a2a;
+    font-weight: 600;
+    font-size: .95rem;
+}
+
+.lit-pag-nota {
+    margin: 0 0 1rem;
+    color: var(--lit-placeholder);
+    font-size: .8125rem;
+}
