@@ -107,6 +107,52 @@ public class FacadeCotizacion {
         return cotizacion;
     }
 
+    /** Prepara una línea sin guardar la cotización. */
+    public DetalleCotizacion prepararDetalle(Integer idProducto, String cantidad, String talla, String color, String especificaciones) {
+        Producto producto = idProducto == null ? null : delegateProducto.buscarPorId(idProducto);
+        if (producto == null || producto.getEstatus() != Estatus.activo || producto.getPrecio() == null) {
+            throw new NegocioException(MSG_PRODUCTO_NO_DISPONIBLE);
+        }
+        boolean requiereTalla = requiereTalla(producto);
+        if (!validarCampos(requiereTalla, cantidad, talla, color, especificaciones).isEmpty()) {
+            throw new NegocioException(MSG_REVISAR_CAMPOS);
+        }
+        Cotizacion temporal = delegateCotizacion.armar(producto, convertirCantidad(cantidad),
+                unirEspecificaciones(requiereTalla ? talla : null, color, especificaciones));
+        calcularTotales(temporal);
+        return temporal.getDetalles().get(0);
+    }
+
+    public Cotizacion prepararResumen(List<DetalleCotizacion> detalles) {
+        Cotizacion resumen = new Cotizacion();
+        for (DetalleCotizacion detalle : detalles) {
+            detalle.setCotizacion(resumen);
+            resumen.getDetalles().add(detalle);
+        }
+        calcularTotales(resumen);
+        return resumen;
+    }
+
+    public void guardarCotizacion(Cotizacion cotizacion, String nombreUsuario) {
+        if (cotizacion == null || cotizacion.getDetalles().isEmpty()) {
+            throw new NegocioException("Agrega al menos un producto antes de enviar.");
+        }
+        // Vuelve a consultar productos y precios al guardar; no confía en datos del navegador.
+        for (DetalleCotizacion detalle : cotizacion.getDetalles()) {
+            Producto producto = delegateProducto.buscarPorId(detalle.getProducto().getIdProducto());
+            if (producto == null || producto.getEstatus() != Estatus.activo || producto.getPrecio() == null
+                    || detalle.getCantidad() == null || detalle.getCantidad() < 1) {
+                throw new NegocioException(MSG_PRODUCTO_NO_DISPONIBLE);
+            }
+            if (producto.getPrecio().compareTo(detalle.getPrecioUnitario()) != 0) {
+                throw new NegocioException("El precio de un producto cambió. Vuelve a agregarlo.");
+            }
+            detalle.setProducto(producto);
+        }
+        calcularTotales(cotizacion);
+        delegateCotizacion.guardar(cotizacion, nombreUsuario);
+    }
+
     /** Calcula el subtotal de cada linea (cantidad x precio unitario) y el total de la cotizacion. */
     private void calcularTotales(Cotizacion cotizacion) {
         BigDecimal total = BigDecimal.ZERO;

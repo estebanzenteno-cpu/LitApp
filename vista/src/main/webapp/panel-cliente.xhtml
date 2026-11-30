@@ -131,8 +131,8 @@
                         <div class="lit-cot-acciones">
                             <p:commandButton value="Regresar" action="#{cotizacionUI.regresar}"
                                              process="@this" update=":cotizacion" styleClass="lit-cot-boton"/>
-                            <p:commandButton value="Cotizar" action="#{cotizacionUI.cotizar}"
-                                             process="@form" update=":cotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
+                            <p:commandButton value="Agregar producto" action="#{cotizacionUI.cotizar}"
+                                             process="@form" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
                         </div>
                         <h:panelGroup layout="block" styleClass="lit-cot-acciones" rendered="#{not empty cotizacionUI.cotizacion}">
                             <p:commandButton value="Ver precio total" action="#{cotizacionUI.verPrecioTotal}"
@@ -174,18 +174,23 @@
                 <section class="lit-precio-total">
                     <h1 class="lit-cot-titulo">Productos seleccionados</h1>
                     <p class="lit-precio-total-ayuda">El subtotal se obtiene multiplicando precio unitario × cantidad.</p>
+                    <h:panelGroup layout="block" styleClass="lit-cot-aviso-error" rendered="#{not empty cotizacionUI.mensajeErrorPrecio}">
+                        <h:outputText value="#{cotizacionUI.mensajeErrorPrecio}"/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not empty cotizacionUI.mensajeExito}">
+                        <h:outputText value="#{cotizacionUI.mensajeExito}"/>
+                    </h:panelGroup>
                     <h:panelGroup layout="block" styleClass="lit-precio-total-vacio" rendered="#{empty cotizacionUI.detallesSeleccionados}">
                         <strong>El carrito está vacío.</strong><span>Agrega productos para calcular el precio total.</span>
                     </h:panelGroup>
                     <h:panelGroup layout="block" rendered="#{not empty cotizacionUI.detallesSeleccionados}">
-                        <h:panelGroup layout="block" styleClass="lit-cot-aviso-error" rendered="#{not empty cotizacionUI.mensajeErrorPrecio}">
-                            <h:outputText value="#{cotizacionUI.mensajeErrorPrecio}"/>
-                        </h:panelGroup>
                         <h:panelGroup layout="block" styleClass="lit-precio-total-tabla" rendered="#{not empty cotizacionUI.resumenPrecio}">
                             <div class="lit-precio-total-fila lit-precio-total-encabezado"><span>Producto</span><span>Precio unitario</span><span>Cantidad</span><span>Subtotal</span></div>
                             <ui:repeat value="#{cotizacionUI.detallesPrecioTotal}" var="detalle">
                                 <div class="lit-precio-total-fila">
-                                    <span><h:outputText value="#{detalle.producto.nombre}"/></span>
+                                    <span><h:outputText value="#{detalle.producto.nombre}"/><br/><small><h:outputText value="#{detalle.especificaciones}"/></small>
+                                        <p:commandButton value="Quitar" action="#{cotizacionUI.quitarProducto(detalle)}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
+                                    </span>
                                     <span><h:outputText value="#{detalle.precioUnitario}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></span>
                                     <span><h:outputText value="#{detalle.cantidad}"/></span>
                                     <strong><h:outputText value="#{detalle.subtotal}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></strong>
@@ -194,7 +199,7 @@
                             <div class="lit-precio-total-total"><strong>Precio total</strong><strong><h:outputText value="#{cotizacionUI.resumenPrecio.total}"><f:convertNumber pattern="$#,##0.00" locale="en-US"/></h:outputText></strong></div>
                         </h:panelGroup>
                         <div class="lit-precio-total-acciones">
-                            <p:commandButton value="Ver precio total" action="#{cotizacionUI.verPrecioTotal}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
+                            <p:commandButton value="Enviar cotización" action="#{cotizacionUI.enviarCotizacion}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton lit-cot-boton-principal"/>
                             <p:commandButton value="Agregar otro producto" action="#{cotizacionUI.agregarOtroProducto}" process="@this" update=":cotizacion :tituloCotizacion" styleClass="lit-cot-boton"/>
                         </div>
                     </h:panelGroup>

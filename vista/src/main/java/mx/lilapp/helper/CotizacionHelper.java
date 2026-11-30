@@ -39,6 +39,20 @@ public class CotizacionHelper implements Serializable {
                 .validarCampos(requiereTalla, cantidad, talla, color, especificaciones);
     }
 
+    public mx.lilapp.entity.DetalleCotizacion prepararDetalle(Integer id, String cantidad, String talla, String color, String especificaciones) {
+        return ServiceFacadeLocator.getInstanceFacadeCotizacion().prepararDetalle(id, cantidad, talla, color, especificaciones);
+    }
+
+    public Cotizacion prepararResumen(List<mx.lilapp.entity.DetalleCotizacion> detalles) {
+        return ServiceFacadeLocator.getInstanceFacadeCotizacion().prepararResumen(detalles);
+    }
+
+    public void guardarCotizacion(Cotizacion cotizacion) {
+        String usuario = (String) FacesContext.getCurrentInstance().getExternalContext()
+                .getSessionMap().get(LoginBeanUI.USUARIO_SESION);
+        ServiceFacadeLocator.getInstanceFacadeCotizacion().guardarCotizacion(cotizacion, usuario);
+    }
+
     /** Calcula y guarda la cotizacion del producto para el usuario en sesion. */
     public Cotizacion cotizar(Integer idProducto, String cantidad, String talla, String color, String especificaciones) {
         String usuario = (String) FacesContext.getCurrentInstance().getExternalContext()
