@@ -21,6 +21,10 @@ public class Usuario implements Serializable {
     @JoinColumn(name = "idCliente")
     private Cliente cliente;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "estatus", nullable = false)
+    private Estatus estatus = Estatus.activo;
+
     @Column(name = "nombreUsuario", nullable = false, unique = true, length = 50)
     private String nombreUsuario;
 
@@ -32,6 +36,14 @@ public class Usuario implements Serializable {
 
     @Column(name = "contrasena", nullable = false, length = 255)
     private String contrasena;
+
+    public Estatus getEstatus() {
+        return estatus;
+    }
+
+    public void setEstatus(Estatus estatus) {
+        this.estatus = estatus;
+    }
 
     public Integer getIdUsuario() {
         return idUsuario;
